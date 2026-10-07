@@ -5,7 +5,10 @@ from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
 router = APIRouter(prefix="/items", tags=["items"])
 
 FAKE_DB: dict[int, dict] = {}
-_next_id = 1
+
+
+def _next_id() -> int:
+    return max(FAKE_DB, default=0) + 1
 
 
 @router.get("", response_model=list[ItemRead])
@@ -33,10 +36,9 @@ def get_item(item_id: int = Path(ge=1)):
 
 @router.post("", response_model=ItemRead, status_code=201)
 def create_item(payload: ItemCreate):
-    global _next_id
-    item = {"id": _next_id, **payload.model_dump()}
-    FAKE_DB[_next_id] = item
-    _next_id += 1
+    item_id = _next_id()
+    item = {"id": item_id, **payload.model_dump()}
+    FAKE_DB[item_id] = item
     return item
 
 

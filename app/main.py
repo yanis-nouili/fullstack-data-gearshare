@@ -9,4 +9,4 @@ app.include_router(reservations.router)
 
 @app.get("/health", tags=["monitoring"])
 def health() -> dict[str, str]:
-    return {"status": "ok (modifié sans rebuild)"}
+    return {"status": "ok"}

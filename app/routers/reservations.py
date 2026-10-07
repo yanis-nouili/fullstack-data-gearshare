@@ -5,15 +5,17 @@ from app.schemas.reservation import ReservationCreate, ReservationRead
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
 RESERVATIONS_DB: dict[int, dict] = {}
-_next_id = 1
+
+
+def _next_id() -> int:
+    return max(RESERVATIONS_DB, default=0) + 1
 
 
 @router.post("", response_model=ReservationRead, status_code=201)
 def create_reservation(payload: ReservationCreate):
-    global _next_id
-    reservation = {"id": _next_id, **payload.model_dump(), "statut": "active"}
-    RESERVATIONS_DB[_next_id] = reservation
-    _next_id += 1
+    reservation_id = _next_id()
+    reservation = {"id": reservation_id, **payload.model_dump(), "statut": "active"}
+    RESERVATIONS_DB[reservation_id] = reservation
     return reservation
 
 

@@ -127,6 +127,21 @@ def test_lister_items_filtre_par_q(client: TestClient) -> None:
     assert titres == ["Velo de route"]
 
 
+def test_lister_items_filtre_par_disponible(client: TestClient) -> None:
+    client.post(
+        "/items", json={"titre": "Velo dispo", "tarif_jour": 5, "disponible": True}
+    )
+    client.post(
+        "/items", json={"titre": "Velo indispo", "tarif_jour": 5, "disponible": False}
+    )
+
+    response = client.get("/items", params={"disponible": False})
+
+    assert response.status_code == 200
+    titres = [item["titre"] for item in response.json()]
+    assert titres == ["Velo indispo"]
+
+
 def test_lister_items_limit_hors_bornes_renvoie_422(client: TestClient) -> None:
     response = client.get("/items", params={"limit": 500})
 

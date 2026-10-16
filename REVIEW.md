@@ -1,10 +1,10 @@
-# Review — ressource `reservations` générée par Copilot
+# Review : ressource `reservations` générée par Copilot
 
 | Point de contrôle | OK / KO | Ce que j'ai corrigé |
 |---|---|---|
 | Les codes de statut correspondent à la spec (201, 404, 409) | OK | Aucune correction : `create_reservation` renvoie 201, `get_reservation`/`cancel_reservation` renvoient 404 si absente, `cancel_reservation` renvoie 409 si déjà annulée. |
 | `response_model` présent sur les 4 routes | OK | Aucune correction nécessaire. |
-| La validation `date_fin > date_debut` est bien dans le schéma Pydantic | OK | L'agent a utilisé `@model_validator(mode="after")` dans `ReservationCreate`, exactement comme demandé dans la spec — pas de `if` dans le router. C'était le point le plus risqué de la spec et il a été traité correctement du premier coup. |
+| La validation `date_fin > date_debut` est bien dans le schéma Pydantic | OK | L'agent a utilisé `@model_validator(mode="after")` dans `ReservationCreate`, exactement comme demandé dans la spec, sans `if` dans le router. C'était le point le plus risqué de la spec et il a été traité correctement du premier coup. |
 | Le router n'accède pas au stockage de `items` | OK | `RESERVATIONS_DB` est un dictionnaire indépendant déclaré dans `reservations.py`, aucun import de `items.py`. |
 | Pas d'`async def` sans `await` | OK | Aucune route n'est déclarée `async`. |
 | Aucune dépendance ajoutée dans `requirements.txt` (ou justifiée) | OK | `requirements.txt` inchangé ; `date` et `Literal` viennent de la stdlib. |
@@ -14,10 +14,10 @@
 ## Remarque additionnelle (hors tableau)
 
 Sur `GET /reservations`, le paramètre `item_id` a été déclaré avec `Query(default=None, ge=1)` alors que
-la spec ne demandait qu'un entier optionnel sans contrainte explicite. Ce n'est pas une erreur — un
-`item_id` négatif ou nul n'a pas de sens métier — mais c'est une contrainte ajoutée de l'initiative de
-l'agent, à valider : cohérent avec la convention déjà utilisée sur `items.py` (`Path(ge=1)`), donc
-conservé tel quel.
+la spec ne demandait qu'un entier optionnel sans contrainte explicite. Ce n'est pas une erreur (un
+`item_id` négatif ou nul n'a pas de sens métier), mais c'est une contrainte ajoutée de l'initiative de
+l'agent, à valider. Elle est cohérente avec la convention déjà utilisée sur `items.py` (`Path(ge=1)`),
+donc conservée telle quelle.
 
 ## Validation croisée des dates
 

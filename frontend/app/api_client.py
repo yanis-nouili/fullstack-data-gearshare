@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from typing import Any
 
 import httpx
@@ -18,8 +19,13 @@ class ApiError(Exception):
         if isinstance(self.detail, list):
             result = []
             for erreur in self.detail:
-                champ = erreur.get("loc", [])[-1] if erreur.get("loc") else "?"
-                result.append(f"{champ} : {erreur.get('msg', 'erreur de validation')}")
+                loc = erreur.get("loc", [])
+                champ = loc[-1] if loc else None
+                msg = erreur.get("msg", "erreur de validation")
+                if champ and champ != "body":
+                    result.append(f"{champ} : {msg}")
+                else:
+                    result.append(msg)
             return result
         return ["Une erreur est survenue."]
 
@@ -51,6 +57,23 @@ class ApiClient:
 
     def create_item(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._send("POST", "/items", json=payload)
+
+    def list_reservations(self, item_id: int) -> list[dict[str, Any]]:
+        return self._send("GET", "/reservations", params={"item_id": item_id})
+
+    def create_reservation(self, item_id: int, date_debut: date, date_fin: date) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            "/reservations",
+            json={
+                "item_id": item_id,
+                "date_debut": date_debut.isoformat(),
+                "date_fin": date_fin.isoformat(),
+            },
+        )
+
+    def cancel_reservation(self, reservation_id: int) -> dict[str, Any]:
+        return self._send("POST", f"/reservations/{reservation_id}/annuler")
 
 
 api_client = ApiClient(base_url=os.environ["API_BASE_URL"])

@@ -9,5 +9,51 @@
 <p>Tarif : {{ item.tarif_jour }} € / jour</p>
 <p>Statut : {{ "Disponible" if item.disponible else "Indisponible" }}</p>
 
+{% if erreur %}
+  <p class="alerte alerte-erreur">{{ erreur }}</p>
+{% endif %}
+{% if request.query_params.get("reservation") == "ok" %}
+  <p class="alerte alerte-succes">Votre reservation est enregistree.</p>
+{% endif %}
+
+<h2>Reservations</h2>
+{% if reservations %}
+  <table>
+    <thead>
+      <tr><th>Du</th><th>Au</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for reservation in reservations %}
+        <tr>
+          <td>{{ reservation.date_debut }}</td>
+          <td>{{ reservation.date_fin }}</td>
+          <td>{{ reservation.statut }}</td>
+          <td>
+            {% if reservation.statut == "active" %}
+              <form method="post" action="/reservations/{{ reservation.id }}">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit">Annuler</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Aucune reservation pour le moment.</p>
+{% endif %}
+
+<h2>Reserver</h2>
+<form method="post" action="/items/{{ item.id }}/reservations">
+  <label for="date_debut">Du</label>
+  <input type="date" id="date_debut" name="date_debut" required
+         value="{{ saisie.date_debut if saisie else '' }}">
+  <label for="date_fin">Au</label>
+  <input type="date" id="date_fin" name="date_fin" required
+         value="{{ saisie.date_fin if saisie else '' }}">
+  <button type="submit">Reserver</button>
+</form>
+
 <p><a href="/items">Retour a la liste</a></p>
 {% endblock %}

@@ -1,0 +1,56 @@
+import os
+from typing import Any
+
+import httpx
+
+
+class ApiError(Exception):
+    """Erreur renvoyee par le backend, ou backend injoignable."""
+
+    def __init__(self, status_code: int, detail: Any) -> None:
+        super().__init__(f"{status_code}: {detail}")
+        self.status_code = status_code
+        self.detail = detail
+
+    def messages(self) -> list[str]:
+        if isinstance(self.detail, str):
+            return [self.detail]
+        if isinstance(self.detail, list):
+            result = []
+            for erreur in self.detail:
+                champ = erreur.get("loc", [])[-1] if erreur.get("loc") else "?"
+                result.append(f"{champ} : {erreur.get('msg', 'erreur de validation')}")
+            return result
+        return ["Une erreur est survenue."]
+
+
+class ApiClient:
+    """Porte d'entree unique du frontend vers l'API du backend."""
+
+    def __init__(self, base_url: str, timeout: float = 10) -> None:
+        self._http = httpx.Client(base_url=base_url, timeout=timeout)
+
+    def _send(self, method: str, url: str, **kwargs: Any) -> Any:
+        try:
+            response = self._http.request(method, url, **kwargs)
+        except httpx.RequestError as exc:
+            raise ApiError(503, "Le service est momentanement indisponible.") from exc
+        if response.is_error:
+            try:
+                detail = response.json().get("detail")
+            except ValueError:
+                detail = response.text
+            raise ApiError(response.status_code, detail)
+        return response.json() if response.content else None
+
+    def list_items(self, limit: int = 20) -> list[dict[str, Any]]:
+        return self._send("GET", "/items", params={"limit": limit})
+
+    def get_item(self, item_id: int) -> dict[str, Any]:
+        return self._send("GET", f"/items/{item_id}")
+
+    def create_item(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._send("POST", "/items", json=payload)
+
+
+api_client = ApiClient(base_url=os.environ["API_BASE_URL"])

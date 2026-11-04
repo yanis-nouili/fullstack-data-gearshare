@@ -31,11 +31,25 @@ class ItemUpdate(BaseModel):
     disponible: bool | None = None
 
 
+class OwnerRead(BaseModel):
+    """Vue limitee d'un proprietaire, exposee dans la representation d'un item.
+
+    Ne contient jamais email ni password_hash : un utilisateur complet ne doit
+    jamais etre expose dans la representation d'une autre ressource.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    display_name: str
+
+
 class ItemRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     owner_id: int
+    owner: OwnerRead
     titre: str
     description: str | None
     tarif_jour: Decimal

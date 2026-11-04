@@ -6,14 +6,18 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.routers import items, reservations
+from app.routers import reservations
 
 
 @dataclass
 class Storage:
-    """Poignée sur l'état en mémoire de l'API, réservée aux tests."""
+    """Poignée sur l'état en mémoire de l'API, réservée aux tests.
 
-    items: dict[int, dict[str, Any]]
+    items est passé en couches (séance 4 TP2) et vit désormais en base PostgreSQL :
+    il n'y a plus de FAKE_DB à réinitialiser ici pour cette ressource.
+    reservations n'est pas encore migré (étape 7) et reste en mémoire.
+    """
+
     reservations: dict[int, dict[str, Any]]
 
     def reset_all(self) -> None:
@@ -23,7 +27,7 @@ class Storage:
 
 @pytest.fixture
 def storage() -> Iterator[Storage]:
-    storage = Storage(items=items.FAKE_DB, reservations=reservations.RESERVATIONS_DB)
+    storage = Storage(reservations=reservations.RESERVATIONS_DB)
     storage.reset_all()
     yield storage
     storage.reset_all()

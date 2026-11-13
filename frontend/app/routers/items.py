@@ -34,7 +34,8 @@ def create_item(
         "tarif_jour": tarif_jour,
         "disponible": disponible,
     }
-    payload = {**saisie, "description": description or None}
+    # TODO seance 5 : owner_id doit venir de l'utilisateur authentifie, pas d'une valeur fixe.
+    payload = {**saisie, "description": description or None, "owner_id": 1}
     try:
         item = api_client.create_item(payload)
     except ApiError as exc:

@@ -79,6 +79,21 @@ le client (`# TODO seance 5`), remplacee en seance 5 par l'utilisateur authentif
 jeton. Ecrire cette validation aujourd'hui pour la jeter a la prochaine seance n'apportait rien ;
 le point reste note ici pour ne pas etre oublie.
 
+## Modifications imposees au frontend par les changements de contrat (etape 6.4)
+
+- **Liste et detail** : aucune modification necessaire. Le contrat de lecture n'a pas change,
+  a une nuance pres : `tarif_jour` est desormais un `Decimal` serialise en chaine
+  (`"8.50"` au lieu de `8.5`), transparent pour l'affichage Jinja2.
+- **Creation** : `POST /items` cote backend exige maintenant `owner_id` (un item a desormais
+  un proprietaire obligatoire, alors que le schema de la seance 1 n'en avait pas). Le
+  formulaire du TP1 ne l'envoyait pas : l'erreur `422 owner_id : Field required` du backend
+  s'affichait correctement sur le formulaire, sans modification du frontend, preuve que la
+  gestion d'erreur ecrite au TP1 fonctionne meme sur un changement de contrat qu'elle n'avait
+  jamais vu. Correction provisoire : `owner_id=1` fixe dans
+  `frontend/app/routers/items.py::create_item`, marque `# TODO seance 5` (sera remplace par
+  l'utilisateur authentifie, deduit du jeton).
+- Un utilisateur de demo (`demo@esiee.fr`) insere en base pour que ce `owner_id=1` soit valide.
+
 ## Impact sur la suite de tests de la seance 2
 
 Le passage de `items` en couches sur PostgreSQL retire `FAKE_DB` du module

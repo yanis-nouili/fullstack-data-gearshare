@@ -67,13 +67,17 @@ class ApiClient:
             "/reservations",
             json={
                 "item_id": item_id,
+                # TODO seance 5 : borrower_id doit venir de l'utilisateur authentifie.
+                "borrower_id": 1,
                 "date_debut": date_debut.isoformat(),
                 "date_fin": date_fin.isoformat(),
             },
         )
 
     def cancel_reservation(self, reservation_id: int) -> dict[str, Any]:
-        return self._send("POST", f"/reservations/{reservation_id}/annuler")
+        return self._send(
+            "PATCH", f"/reservations/{reservation_id}", json={"statut": "annulee"}
+        )
 
 
 api_client = ApiClient(base_url=os.environ["API_BASE_URL"])

@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
 from app.repositories.item import ItemRepository
+from app.repositories.reservation import ReservationRepository
 from app.services.item import ItemService
+from app.services.reservation import ReservationService
 
 
 def get_db() -> Generator[Session, None, None]:
@@ -29,3 +31,10 @@ def get_item_service(db: DbSession) -> ItemService:
 
 
 ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]
+
+
+def get_reservation_service(db: DbSession) -> ReservationService:
+    return ReservationService(ReservationRepository(db), ItemRepository(db))
+
+
+ReservationServiceDep = Annotated[ReservationService, Depends(get_reservation_service)]

@@ -20,21 +20,25 @@ def reserver(
     try:
         api_client.create_reservation(item_id, date_debut, date_fin)
     except ApiError as exc:
-        if exc.status_code != 422:
+        if exc.status_code not in (422, 409):
             raise
         item = api_client.get_item(item_id)
         reservations = api_client.list_reservations(item_id)
-        messages = exc.messages()
+        if exc.status_code == 409:
+            erreur = exc.messages()[0] if exc.messages() else "Ce creneau n'est pas disponible."
+        else:
+            messages = exc.messages()
+            erreur = messages[0] if messages else "Dates invalides."
         return templates.TemplateResponse(
             request,
             "items/detail.html",
             {
                 "item": item,
                 "reservations": reservations,
-                "erreur": messages[0] if messages else "Dates invalides.",
+                "erreur": erreur,
                 "saisie": {"date_debut": date_debut, "date_fin": date_fin},
             },
-            status_code=422,
+            status_code=exc.status_code,
         )
     return RedirectResponse(f"/items/{item_id}?reservation=ok", status_code=303)
 

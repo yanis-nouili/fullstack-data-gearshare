@@ -1,49 +1,45 @@
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Path, Query
 
-from app.schemas.reservation import ReservationCreate, ReservationRead
+from app.api.deps import ReservationServiceDep
+from app.schemas.reservation import ReservationCancel, ReservationCreate, ReservationRead
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
-RESERVATIONS_DB: dict[int, dict] = {}
-
-
-def _next_id() -> int:
-    return max(RESERVATIONS_DB, default=0) + 1
-
 
 @router.post("", response_model=ReservationRead, status_code=201)
-def create_reservation(payload: ReservationCreate):
-    reservation_id = _next_id()
-    reservation = {"id": reservation_id, **payload.model_dump(), "statut": "active"}
-    RESERVATIONS_DB[reservation_id] = reservation
-    return reservation
+def create_reservation(
+    payload: ReservationCreate, service: ReservationServiceDep
+) -> ReservationRead:
+    return service.creer(
+        item_id=payload.item_id,
+        borrower_id=payload.borrower_id,
+        debut=payload.date_debut,
+        fin=payload.date_fin,
+    )
 
 
 @router.get("", response_model=list[ReservationRead])
 def list_reservations(
+    service: ReservationServiceDep,
     item_id: int | None = Query(default=None, ge=1),
+    skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
-):
-    reservations = list(RESERVATIONS_DB.values())
-    if item_id is not None:
-        reservations = [reservation for reservation in reservations if reservation["item_id"] == item_id]
-    return reservations[:limit]
+) -> list[ReservationRead]:
+    return service.list(skip=skip, limit=limit, item_id=item_id)
 
 
 @router.get("/{reservation_id}", response_model=ReservationRead)
-def get_reservation(reservation_id: int = Path(ge=1)):
-    reservation = RESERVATIONS_DB.get(reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail=f"Réservation {reservation_id} introuvable")
-    return reservation
+def get_reservation(
+    service: ReservationServiceDep, reservation_id: int = Path(ge=1)
+) -> ReservationRead:
+    return service.get(reservation_id)
 
 
-@router.post("/{reservation_id}/annuler", response_model=ReservationRead)
-def cancel_reservation(reservation_id: int = Path(ge=1)):
-    reservation = RESERVATIONS_DB.get(reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail=f"Réservation {reservation_id} introuvable")
-    if reservation["statut"] == "annulee":
-        raise HTTPException(status_code=409, detail=f"Réservation {reservation_id} déjà annulée")
-    reservation["statut"] = "annulee"
-    return reservation
+@router.patch("/{reservation_id}", response_model=ReservationRead)
+def cancel_reservation(
+    payload: ReservationCancel,
+    service: ReservationServiceDep,
+    reservation_id: int = Path(ge=1),
+) -> ReservationRead:
+    del payload
+    return service.annuler(reservation_id)

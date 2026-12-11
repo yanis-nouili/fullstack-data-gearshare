@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 
-from app.api.deps import AuthServiceDep
+from app.api.deps import AuthServiceDep, CurrentUser
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.schemas.user import TokenResponse, UserCreate, UserRead
@@ -34,3 +34,8 @@ def login(
         token_type="bearer",
         expires_in=settings.jwt_expire_minutes * 60,
     )
+
+
+@router.get("/me", response_model=UserRead)
+def me(current_user: CurrentUser) -> UserRead:
+    return current_user

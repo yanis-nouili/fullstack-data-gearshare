@@ -43,7 +43,9 @@ class ReservationService:
     ) -> list[Reservation]:
         return self.reservations.list(skip=skip, limit=limit, item_id=item_id)
 
-    def annuler(self, reservation_id: int) -> Reservation:
+    def annuler(self, reservation_id: int, *, current_user_id: int) -> Reservation:
+        # TODO seance 5 etape 5 : autoriser l'emprunteur ou le proprietaire de l'item.
+        del current_user_id
         reservation = self.get(reservation_id)
         if reservation.statut != "active":
             raise ConflitMetier(f"Reservation {reservation_id} deja annulee")

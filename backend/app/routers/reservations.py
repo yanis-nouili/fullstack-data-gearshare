@@ -1,18 +1,20 @@
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.deps import ReservationServiceDep
+from app.api.deps import CurrentUser, ReservationServiceDep, get_current_user
 from app.schemas.reservation import ReservationCancel, ReservationCreate, ReservationRead
 
-router = APIRouter(prefix="/reservations", tags=["reservations"])
+router = APIRouter(
+    prefix="/reservations", tags=["reservations"], dependencies=[Depends(get_current_user)]
+)
 
 
 @router.post("", response_model=ReservationRead, status_code=201)
 def create_reservation(
-    payload: ReservationCreate, service: ReservationServiceDep
+    payload: ReservationCreate, current_user: CurrentUser, service: ReservationServiceDep
 ) -> ReservationRead:
     return service.creer(
         item_id=payload.item_id,
-        borrower_id=payload.borrower_id,
+        borrower_id=current_user.id,
         debut=payload.date_debut,
         fin=payload.date_fin,
     )
@@ -38,8 +40,9 @@ def get_reservation(
 @router.patch("/{reservation_id}", response_model=ReservationRead)
 def cancel_reservation(
     payload: ReservationCancel,
+    current_user: CurrentUser,
     service: ReservationServiceDep,
     reservation_id: int = Path(ge=1),
 ) -> ReservationRead:
     del payload
-    return service.annuler(reservation_id)
+    return service.annuler(reservation_id, current_user_id=current_user.id)

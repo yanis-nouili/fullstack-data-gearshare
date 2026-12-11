@@ -43,12 +43,16 @@ class ItemService:
         )
         return self.items.add(item)
 
-    def update(self, item_id: int, **champs: object) -> Item:
+    def update(self, item_id: int, *, current_user_id: int, **champs: object) -> Item:
+        # TODO seance 5 etape 5 : verifier que current_user_id est bien le proprietaire.
+        del current_user_id
         item = self.get(item_id)
         for cle, valeur in champs.items():
             setattr(item, cle, valeur)
         return item
 
-    def delete(self, item_id: int) -> None:
+    def delete(self, item_id: int, *, current_user_id: int) -> None:
+        # TODO seance 5 etape 5 : verifier que current_user_id est bien le proprietaire.
+        del current_user_id
         item = self.get(item_id)
         self.items.delete(item)

@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.core.exceptions import ConflitMetier, RessourceIntrouvable
+from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.reservation import Reservation
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
@@ -44,9 +44,12 @@ class ReservationService:
         return self.reservations.list(skip=skip, limit=limit, item_id=item_id)
 
     def annuler(self, reservation_id: int, *, current_user_id: int) -> Reservation:
-        # TODO seance 5 etape 5 : autoriser l'emprunteur ou le proprietaire de l'item.
-        del current_user_id
         reservation = self.get(reservation_id)
+        item = self.items.get(reservation.item_id)
+        est_emprunteur = reservation.borrower_id == current_user_id
+        est_proprietaire = item is not None and item.owner_id == current_user_id
+        if not est_emprunteur and not est_proprietaire:
+            raise AccesRefuse("Vous ne pouvez pas annuler cette reservation")
         if reservation.statut != "active":
             raise ConflitMetier(f"Reservation {reservation_id} deja annulee")
         reservation.statut = "annulee"

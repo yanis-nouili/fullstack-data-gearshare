@@ -52,9 +52,24 @@ def create_item(
 
 
 @router.get("/items/{item_id}", response_class=HTMLResponse)
-def item_detail_page(request: Request, item_id: int) -> HTMLResponse:
+def item_detail_page(request: Request, token: Token, item_id: int) -> HTMLResponse:
     item = api_client.get_item(item_id)
-    reservations = api_client.list_reservations(item_id)
+    reservations_visibles = True
+    try:
+        reservations = api_client.list_reservations(token, item_id)
+    except ApiError as exc:
+        if exc.status_code != 401:
+            raise
+        # Consultation de l'item publique ; la liste des reservations, elle,
+        # n'est visible qu'une fois connecte.
+        reservations = []
+        reservations_visibles = False
     return templates.TemplateResponse(
-        request, "items/detail.html", {"item": item, "reservations": reservations}
+        request,
+        "items/detail.html",
+        {
+            "item": item,
+            "reservations": reservations,
+            "reservations_visibles": reservations_visibles,
+        },
     )

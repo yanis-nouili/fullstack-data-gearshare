@@ -25,7 +25,7 @@ def reserver(
         if exc.status_code not in (422, 409):
             raise
         item = api_client.get_item(item_id)
-        reservations = api_client.list_reservations(item_id)
+        reservations = api_client.list_reservations(token, item_id)
         if exc.status_code == 409:
             erreur = exc.messages()[0] if exc.messages() else "Ce creneau n'est pas disponible."
         else:
@@ -58,7 +58,7 @@ def annuler_reservation(
         if exc.status_code != 409:
             raise
         item = api_client.get_item(item_id)
-        reservations = api_client.list_reservations(item_id)
+        reservations = api_client.list_reservations(token, item_id)
         return templates.TemplateResponse(
             request,
             "items/detail.html",

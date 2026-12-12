@@ -40,8 +40,10 @@
       {% endfor %}
     </tbody>
   </table>
-{% else %}
+{% elif reservations_visibles %}
   <p>Aucune reservation pour le moment.</p>
+{% else %}
+  <p><a href="/connexion">Connectez-vous</a> pour voir les reservations de cet objet.</p>
 {% endif %}
 
 <h2>Reserver</h2>

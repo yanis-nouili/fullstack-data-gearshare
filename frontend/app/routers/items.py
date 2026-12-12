@@ -4,6 +4,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
+from app.auth import Token
 from app.templating import templates
 
 router = APIRouter()
@@ -23,6 +24,7 @@ def new_item_page(request: Request) -> HTMLResponse:
 @router.post("/items")
 def create_item(
     request: Request,
+    token: Token,
     titre: Annotated[str, Form()],
     description: Annotated[str, Form()] = "",
     tarif_jour: Annotated[float, Form()] = 0,
@@ -34,10 +36,9 @@ def create_item(
         "tarif_jour": tarif_jour,
         "disponible": disponible,
     }
-    # TODO seance 5 : owner_id doit venir de l'utilisateur authentifie, pas d'une valeur fixe.
-    payload = {**saisie, "description": description or None, "owner_id": 1}
+    payload = {**saisie, "description": description or None}
     try:
-        item = api_client.create_item(payload)
+        item = api_client.create_item(token, payload)
     except ApiError as exc:
         if exc.status_code != 422:
             raise

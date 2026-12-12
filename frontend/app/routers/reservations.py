@@ -5,6 +5,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
+from app.auth import Token
 from app.templating import templates
 
 router = APIRouter()
@@ -14,11 +15,12 @@ router = APIRouter()
 def reserver(
     request: Request,
     item_id: int,
+    token: Token,
     date_debut: Annotated[date, Form()],
     date_fin: Annotated[date, Form()],
 ) -> Response:
     try:
-        api_client.create_reservation(item_id, date_debut, date_fin)
+        api_client.create_reservation(token, item_id, date_debut, date_fin)
     except ApiError as exc:
         if exc.status_code not in (422, 409):
             raise
@@ -47,10 +49,11 @@ def reserver(
 def annuler_reservation(
     request: Request,
     reservation_id: int,
+    token: Token,
     item_id: Annotated[int, Form()],
 ) -> Response:
     try:
-        api_client.cancel_reservation(reservation_id)
+        api_client.cancel_reservation(token, reservation_id)
     except ApiError as exc:
         if exc.status_code != 409:
             raise

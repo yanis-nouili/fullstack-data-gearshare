@@ -16,6 +16,14 @@ froid juste apres l'ecriture, en relisant chaque fichier contre la grille du TP.
 | Migration relue, `downgrade()` testé | OK | Non applicable : le modele `Reservation` n'a pas change depuis la migration initiale (etape 3), deja relue et testee a ce moment-la |
 | Aucune dépendance ajoutée sans justification | OK | - |
 
+## Experience de mutation sur la suite d'autorisation (seance 5, etape 6)
+
+Retrait temporaire de `CurrentUser` de la route `DELETE /items/{id}` (remplace par un appel qui
+contourne la verification de proprietaire). Resultat : **2 tests echouent**
+(`test_anonyme_ne_peut_pas_supprimer_item`, `test_autre_ne_peut_pas_supprimer_item`), confirmant
+que la suite protege bien cette route. Protection remise immediatement apres, suite repassee a
+31 passed / 29 skipped.
+
 Note sur la premiere ligne du bug trouve a l'ecriture (hors grille, car corrige avant toute
 review) : `ReservationRepository.list()` doit etre declaree **apres**
 `find_chevauchements()` dans la classe, car une methode nommee `list` masque le type

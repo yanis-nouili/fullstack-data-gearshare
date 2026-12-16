@@ -50,3 +50,29 @@ def test_ac_03_2_pas_encore_davis(client_alice: TestClient, item_velo: Item) -> 
     body = response.json()
     assert body["note_moyenne"] is None
     assert body["nombre_avis"] == 0
+
+
+def test_reputation_item_isolee_de_la_reputation_emprunteur(
+    client_alice: TestClient, client_bob: TestClient, item_velo: Item
+) -> None:
+    # Sur la MEME reservation, les deux roles notent : Bob (emprunteur) note l'objet 5/5,
+    # Alice (proprietaire) note Bob 1/5. Si stats_for_item melangeait les deux roles, la
+    # moyenne de l'objet vaudrait 3.0 (au lieu de 5.0) ; si stats_for_emprunteur melangeait
+    # les deux roles, la reputation de Bob vaudrait aussi 3.0 (au lieu de 1.0).
+    creation = client_bob.post(
+        "/reservations",
+        json={"item_id": item_velo.id, "date_debut": "2029-04-01", "date_fin": "2029-04-05"},
+    )
+    reservation_id = creation.json()["id"]
+    client_alice.post(f"/reservations/{reservation_id}/cloturer")
+
+    client_bob.post(f"/reservations/{reservation_id}/avis", json={"note": 5})
+    client_alice.post(f"/reservations/{reservation_id}/avis", json={"note": 1})
+
+    reponse_item = client_alice.get(f"/items/{item_velo.id}")
+    assert reponse_item.json()["note_moyenne"] == 5.0
+    assert reponse_item.json()["nombre_avis"] == 1
+
+    reponse_reservation = client_alice.get(f"/reservations/{reservation_id}")
+    assert reponse_reservation.json()["emprunteur_note_moyenne"] == 1.0
+    assert reponse_reservation.json()["emprunteur_nombre_avis"] == 1

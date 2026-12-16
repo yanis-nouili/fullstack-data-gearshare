@@ -35,7 +35,7 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 
 def get_item_service(db: DbSession) -> ItemService:
-    return ItemService(ItemRepository(db))
+    return ItemService(ItemRepository(db), AvisRepository(db))
 
 
 ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]

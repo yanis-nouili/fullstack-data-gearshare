@@ -53,3 +53,5 @@ class ItemRead(BaseModel):
     description: str | None
     tarif_jour: Decimal
     disponible: bool
+    note_moyenne: float | None
+    nombre_avis: int

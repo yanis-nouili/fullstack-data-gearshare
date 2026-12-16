@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.deps import CurrentUser, ReservationServiceDep, get_current_user
+from app.api.deps import AvisServiceDep, CurrentUser, ReservationServiceDep, get_current_user
+from app.schemas.avis import AvisCreate, AvisRead
 from app.schemas.reservation import ReservationCancel, ReservationCreate, ReservationRead
 
 router = APIRouter(
@@ -55,3 +56,18 @@ def cancel_reservation(
 ) -> ReservationRead:
     del payload
     return service.annuler(reservation_id, current_user_id=current_user.id)
+
+
+@router.post("/{reservation_id}/avis", response_model=AvisRead, status_code=201)
+def create_avis(
+    payload: AvisCreate,
+    current_user: CurrentUser,
+    service: AvisServiceDep,
+    reservation_id: int = Path(ge=1),
+) -> AvisRead:
+    return service.creer(
+        reservation_id,
+        auteur_id=current_user.id,
+        note=payload.note,
+        commentaire=payload.commentaire,
+    )

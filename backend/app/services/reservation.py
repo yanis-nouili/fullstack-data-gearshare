@@ -43,6 +43,16 @@ class ReservationService:
     ) -> list[Reservation]:
         return self.reservations.list(skip=skip, limit=limit, item_id=item_id)
 
+    def cloturer(self, reservation_id: int, *, current_user_id: int) -> Reservation:
+        reservation = self.get(reservation_id)
+        item = self.items.get(reservation.item_id)
+        if item is None or item.owner_id != current_user_id:
+            raise AccesRefuse("Vous n'etes pas le proprietaire de ce materiel")
+        if reservation.statut != "active":
+            raise ConflitMetier(f"Reservation {reservation_id} n'est pas active")
+        reservation.statut = "terminee"
+        return reservation
+
     def annuler(self, reservation_id: int, *, current_user_id: int) -> Reservation:
         reservation = self.get(reservation_id)
         item = self.items.get(reservation.item_id)

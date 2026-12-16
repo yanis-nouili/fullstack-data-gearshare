@@ -37,6 +37,15 @@ def get_reservation(
     return service.get(reservation_id)
 
 
+@router.post("/{reservation_id}/cloturer", response_model=ReservationRead)
+def close_reservation(
+    current_user: CurrentUser,
+    service: ReservationServiceDep,
+    reservation_id: int = Path(ge=1),
+) -> ReservationRead:
+    return service.cloturer(reservation_id, current_user_id=current_user.id)
+
+
 @router.patch("/{reservation_id}", response_model=ReservationRead)
 def cancel_reservation(
     payload: ReservationCancel,

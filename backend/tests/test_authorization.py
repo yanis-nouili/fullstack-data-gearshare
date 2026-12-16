@@ -170,7 +170,9 @@ def test_supprimer_l_item_d_un_autre_leve_acces_refuse(
 def test_annuler_la_reservation_d_un_tiers_leve_acces_refuse(
     db: Session, item_velo: Item, bob: User, carol: User
 ) -> None:
-    reservation_service = ReservationService(ReservationRepository(db), ItemRepository(db))
+    reservation_service = ReservationService(
+        ReservationRepository(db), ItemRepository(db), AvisRepository(db)
+    )
     reservation = reservation_service.creer(
         item_id=item_velo.id, borrower_id=bob.id, debut=date(2027, 6, 10), fin=date(2027, 6, 15)
     )

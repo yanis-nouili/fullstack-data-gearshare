@@ -7,13 +7,16 @@ from sqlalchemy.orm import Session
 from app.models.avis import Avis
 from app.models.item import Item
 from app.models.user import User
+from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
 from app.services.reservation import ReservationService
 
 
 def _creer_reservation_terminee(db: Session, item: Item, borrower: User):
-    service = ReservationService(ReservationRepository(db), ItemRepository(db))
+    service = ReservationService(
+        ReservationRepository(db), ItemRepository(db), AvisRepository(db)
+    )
     reservation = service.creer(
         item_id=item.id, borrower_id=borrower.id, debut=date(2027, 10, 1), fin=date(2027, 10, 5)
     )

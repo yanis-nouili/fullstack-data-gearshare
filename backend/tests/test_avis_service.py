@@ -14,7 +14,7 @@ from app.services.reservation import ReservationService
 
 
 def _reservation_terminee(db: Session, item: Item, borrower: User):
-    reservation_service = ReservationService(ReservationRepository(db), ItemRepository(db))
+    reservation_service = ReservationService(ReservationRepository(db), ItemRepository(db), AvisRepository(db))
     reservation = reservation_service.creer(
         item_id=item.id, borrower_id=borrower.id, debut=date(2027, 11, 1), fin=date(2027, 11, 5)
     )
@@ -64,7 +64,7 @@ def test_avis_service_refuse_si_auteur_nest_pas_emprunteur(
 def test_avis_service_refuse_si_reservation_pas_terminee(
     db: Session, item_velo: Item, bob: User
 ) -> None:
-    reservation_service = ReservationService(ReservationRepository(db), ItemRepository(db))
+    reservation_service = ReservationService(ReservationRepository(db), ItemRepository(db), AvisRepository(db))
     reservation = reservation_service.creer(
         item_id=item_velo.id, borrower_id=bob.id, debut=date(2027, 12, 1), fin=date(2027, 12, 5)
     )

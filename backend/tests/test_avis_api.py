@@ -45,18 +45,17 @@ def test_ac_02_2_avis_double_refuse(
 
 
 def test_ac_02_3_avis_refuse_si_pas_emprunteur(
-    client_alice: TestClient, client_bob: TestClient, client_carol: TestClient, item_velo: Item
+    client_bob: TestClient, client_alice: TestClient, client_carol: TestClient, item_velo: Item
 ) -> None:
+    # Depuis la V2 (notation emprunteur), le proprietaire PEUT noter cette reservation
+    # (avec le role "proprietaire") - voir test_ac_04_* pour ce cas. Seul un tiers
+    # (ni emprunteur, ni proprietaire) reste refuse ici.
     reservation_id = _reservation_terminee(
         client_bob, client_alice, item_velo.id, "2028-02-01", "2028-02-05"
     )
 
-    reponse_proprietaire = client_alice.post(
-        f"/reservations/{reservation_id}/avis", json={"note": 3}
-    )
     reponse_tiers = client_carol.post(f"/reservations/{reservation_id}/avis", json={"note": 3})
 
-    assert reponse_proprietaire.status_code == 403
     assert reponse_tiers.status_code == 403
 
 

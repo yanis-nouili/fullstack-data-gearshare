@@ -10,7 +10,7 @@
 {% if items %}
   <table>
     <thead>
-      <tr><th>Objet</th><th>Proprietaire</th><th>Tarif / jour</th><th>Statut</th></tr>
+      <tr><th>Objet</th><th>Proprietaire</th><th>Tarif / jour</th><th>Statut</th><th>Note</th></tr>
     </thead>
     <tbody>
       {% for item in items %}
@@ -19,6 +19,13 @@
           <td>{{ item.owner.display_name }}</td>
           <td>{{ item.tarif_jour }} €</td>
           <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
+          <td>
+            {% if item.note_moyenne is not none %}
+              {{ item.note_moyenne }} / 5 ({{ item.nombre_avis }})
+            {% else %}
+              Pas encore d'avis
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </tbody>

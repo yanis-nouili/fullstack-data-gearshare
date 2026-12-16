@@ -19,9 +19,14 @@ class AvisService:
             raise AccesRefuse("Seul l'emprunteur peut laisser un avis sur cette reservation")
         if reservation.statut != "terminee":
             raise ConflitMetier("Cette reservation n'est pas terminee")
-        if self.avis.get_by_reservation(reservation_id) is not None:
+        if self.avis.get_by_reservation_and_role(reservation_id, "emprunteur") is not None:
             raise ConflitMetier("Un avis existe deja pour cette reservation")
 
         return self.avis.add(
-            Avis(reservation_id=reservation_id, note=note, commentaire=commentaire)
+            Avis(
+                reservation_id=reservation_id,
+                role="emprunteur",
+                note=note,
+                commentaire=commentaire,
+            )
         )

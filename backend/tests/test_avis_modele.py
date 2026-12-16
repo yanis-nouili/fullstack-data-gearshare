@@ -24,10 +24,10 @@ def _creer_reservation_terminee(db: Session, item: Item, borrower: User):
 
 def test_avis_reservation_id_unique(db: Session, item_velo: Item, bob: User) -> None:
     reservation = _creer_reservation_terminee(db, item_velo, bob)
-    db.add(Avis(reservation_id=reservation.id, note=5))
+    db.add(Avis(reservation_id=reservation.id, role="emprunteur", note=5))
     db.flush()
 
-    db.add(Avis(reservation_id=reservation.id, note=3))
+    db.add(Avis(reservation_id=reservation.id, role="emprunteur", note=3))
     with pytest.raises(IntegrityError):
         db.flush()
 
@@ -37,7 +37,27 @@ def test_avis_note_hors_intervalle_rejetee_en_base(
     db: Session, item_velo: Item, bob: User, note_invalide: int
 ) -> None:
     reservation = _creer_reservation_terminee(db, item_velo, bob)
-    db.add(Avis(reservation_id=reservation.id, note=note_invalide))
+    db.add(Avis(reservation_id=reservation.id, role="emprunteur", note=note_invalide))
 
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_avis_role_valide_rejetee_en_base(db: Session, item_velo: Item, bob: User) -> None:
+    reservation = _creer_reservation_terminee(db, item_velo, bob)
+    db.add(Avis(reservation_id=reservation.id, role="autre", note=3))
+
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_avis_reservation_id_unique_par_role(db: Session, item_velo: Item, bob: User) -> None:
+    reservation = _creer_reservation_terminee(db, item_velo, bob)
+    db.add(Avis(reservation_id=reservation.id, role="emprunteur", note=4))
+    db.add(Avis(reservation_id=reservation.id, role="proprietaire", note=2))
+
+    db.flush()
+
+    db.add(Avis(reservation_id=reservation.id, role="emprunteur", note=1))
     with pytest.raises(IntegrityError):
         db.flush()

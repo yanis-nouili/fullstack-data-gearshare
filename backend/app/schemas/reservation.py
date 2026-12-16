@@ -33,3 +33,5 @@ class ReservationRead(BaseModel):
     date_debut: date
     date_fin: date
     statut: str
+    emprunteur_note_moyenne: float | None
+    emprunteur_nombre_avis: int

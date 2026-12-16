@@ -2,14 +2,25 @@ from datetime import date
 
 from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.reservation import Reservation
+from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
 
 
 class ReservationService:
-    def __init__(self, reservations: ReservationRepository, items: ItemRepository) -> None:
+    def __init__(
+        self, reservations: ReservationRepository, items: ItemRepository, avis: AvisRepository
+    ) -> None:
         self.reservations = reservations
         self.items = items
+        self.avis = avis
+
+    def _avec_reputation_emprunteur(self, reservation: Reservation) -> Reservation:
+        (
+            reservation.emprunteur_note_moyenne,
+            reservation.emprunteur_nombre_avis,
+        ) = self.avis.stats_for_emprunteur(reservation.borrower_id)
+        return reservation
 
     def creer(
         self, *, item_id: int, borrower_id: int, debut: date, fin: date
@@ -22,7 +33,7 @@ class ReservationService:
         if self.reservations.find_chevauchements(item_id, debut, fin):
             raise ConflitMetier("Ce creneau est deja reserve")
 
-        return self.reservations.add(
+        reservation = self.reservations.add(
             Reservation(
                 item_id=item_id,
                 borrower_id=borrower_id,
@@ -31,17 +42,19 @@ class ReservationService:
                 statut="active",
             )
         )
+        return self._avec_reputation_emprunteur(reservation)
 
     def get(self, reservation_id: int) -> Reservation:
         reservation = self.reservations.get(reservation_id)
         if reservation is None:
             raise RessourceIntrouvable(f"Reservation {reservation_id} introuvable")
-        return reservation
+        return self._avec_reputation_emprunteur(reservation)
 
     def list(
         self, *, skip: int = 0, limit: int = 20, item_id: int | None = None
     ) -> list[Reservation]:
-        return self.reservations.list(skip=skip, limit=limit, item_id=item_id)
+        reservations = self.reservations.list(skip=skip, limit=limit, item_id=item_id)
+        return [self._avec_reputation_emprunteur(r) for r in reservations]
 
     def cloturer(self, reservation_id: int, *, current_user_id: int) -> Reservation:
         reservation = self.get(reservation_id)

@@ -42,14 +42,14 @@ ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]
 
 
 def get_reservation_service(db: DbSession) -> ReservationService:
-    return ReservationService(ReservationRepository(db), ItemRepository(db))
+    return ReservationService(ReservationRepository(db), ItemRepository(db), AvisRepository(db))
 
 
 ReservationServiceDep = Annotated[ReservationService, Depends(get_reservation_service)]
 
 
 def get_avis_service(db: DbSession) -> AvisService:
-    return AvisService(AvisRepository(db), ReservationRepository(db))
+    return AvisService(AvisRepository(db), ReservationRepository(db), ItemRepository(db))
 
 
 AvisServiceDep = Annotated[AvisService, Depends(get_avis_service)]

@@ -15,6 +15,7 @@ class AvisRead(BaseModel):
 
     id: int
     reservation_id: int
+    role: str
     note: int
     commentaire: str | None
     created_at: datetime

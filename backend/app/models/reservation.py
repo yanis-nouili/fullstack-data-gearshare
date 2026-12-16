@@ -34,6 +34,6 @@ class Reservation(Base):
 
     item: Mapped["Item"] = relationship(back_populates="reservations")
     borrower: Mapped["User"] = relationship(back_populates="reservations")
-    avis: Mapped["Avis | None"] = relationship(
-        back_populates="reservation", cascade="all, delete-orphan", uselist=False
+    avis: Mapped[list["Avis"]] = relationship(
+        back_populates="reservation", cascade="all, delete-orphan"
     )

@@ -55,6 +55,9 @@ def create_item(
 def item_detail_page(request: Request, token: Token, item_id: int) -> HTMLResponse:
     item = api_client.get_item(item_id)
     reservations_visibles = True
+    current_user = None
+    if token:
+        current_user = api_client.get_current_user(token)
     try:
         reservations = api_client.list_reservations(token, item_id)
     except ApiError as exc:
@@ -71,5 +74,6 @@ def item_detail_page(request: Request, token: Token, item_id: int) -> HTMLRespon
             "item": item,
             "reservations": reservations,
             "reservations_visibles": reservations_visibles,
+            "current_user": current_user,
         },
     )

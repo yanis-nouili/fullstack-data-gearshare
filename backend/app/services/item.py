@@ -2,18 +2,24 @@ from decimal import Decimal
 
 from app.core.exceptions import AccesRefuse, RessourceIntrouvable
 from app.models.item import Item
+from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 
 
 class ItemService:
-    def __init__(self, items: ItemRepository) -> None:
+    def __init__(self, items: ItemRepository, avis: AvisRepository) -> None:
         self.items = items
+        self.avis = avis
+
+    def _avec_reputation(self, item: Item) -> Item:
+        item.note_moyenne, item.nombre_avis = self.avis.stats_for_item(item.id)
+        return item
 
     def get(self, item_id: int) -> Item:
         item = self.items.get(item_id)
         if item is None:
             raise RessourceIntrouvable(f"Item {item_id} introuvable")
-        return item
+        return self._avec_reputation(item)
 
     def list(
         self,
@@ -23,7 +29,8 @@ class ItemService:
         q: str | None = None,
         disponible: bool | None = None,
     ) -> list[Item]:
-        return self.items.list(skip=skip, limit=limit, q=q, disponible=disponible)
+        items = self.items.list(skip=skip, limit=limit, q=q, disponible=disponible)
+        return [self._avec_reputation(item) for item in items]
 
     def create(
         self,
@@ -41,7 +48,7 @@ class ItemService:
             tarif_jour=tarif_jour,
             disponible=disponible,
         )
-        return self.items.add(item)
+        return self._avec_reputation(self.items.add(item))
 
     def update(self, item_id: int, *, current_user_id: int, **champs: object) -> Item:
         item = self.get(item_id)

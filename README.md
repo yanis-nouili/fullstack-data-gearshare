@@ -6,35 +6,49 @@ Plateforme de prêt de matériel entre étudiants. Projet du module fullstack da
 
 ```text
 .
-├── app/            API FastAPI (ressources items et reservations)
-├── tests/          Suite pytest (contrat HTTP, fixtures, isolation)
-├── tp-db/          Schema PostgreSQL de la séance 3 (pas encore relié a l'API)
-├── Dockerfile, docker-compose.yml, requirements.txt   API
+├── backend/        API FastAPI (routers, services, repositories, schemas, modeles)
+│   ├── app/
+│   ├── tests/      Suite pytest (contrat HTTP, autorisation, fixtures isolées)
+│   └── alembic/    Migrations
+├── frontend/       Rendu serveur Jinja2, appelle le backend via ApiClient
+├── docs/           Fiches feature, plans d'implementation, templates
+├── AGENTS.md       Conventions et commandes pour tout outil agentique sur ce depot
+├── tp-db/          Schema PostgreSQL de la séance 3 (exercice independant)
+├── docker-compose.yml   Services db, migrate, backend (8000), frontend (8080)
+├── .env.example         Variables d'environnement (copier en .env, jamais commiter .env)
 ├── SPEC-reservations.md    Spec donnée a l'agent pour générer la ressource reservations
 ├── REVIEW.md               Review du code généré par l'agent (séance 1)
 ├── MUTATION-TESTING.md     Exercice de test de mutation (séance 2)
 ```
 
-## Lancer l'API
+## Lancer l'app
 
-Depuis la racine du dépôt :
+Depuis la racine du dépôt (après avoir copié `.env.example` en `.env`) :
 
 ```bash
-docker compose up --build
+docker compose up -d
 ```
 
-L'API répond sur `http://localhost:8000`, documentation interactive sur `http://localhost:8000/docs`.
+Backend sur `http://localhost:8000` (doc interactive : `/docs`), frontend sur `http://localhost:8080`.
 
 ## Lancer les tests
 
 ```bash
-docker compose run --rm api pytest --cov=app --cov-report=term-missing
+docker compose run --rm backend pytest
 ```
+
+## Authentification
+
+JWT (HS256), secret dans `JWT_SECRET` (obligatoire, pas de valeur par défaut). Durée de vie du
+jeton fixée à 60 minutes (`JWT_EXPIRE_MINUTES`) : compromis retenu pour ce projet entre confort
+(pas de reconnexion trop fréquente) et surface d'exposition en cas de vol du jeton — un jeton
+plus court limiterait la fenêtre d'abus mais degraderait l'experience ; pas de refresh token dans
+ce MVP.
 
 ## Base de données (séance 3)
 
-Le schéma PostgreSQL de la séance 3 vit dans `tp-db/`, indépendamment de l'API pour le moment
-(la liaison avec SQLAlchemy arrive en séance 4) :
+Le schéma PostgreSQL de la séance 3 vit dans `tp-db/`, exercice indépendant du schéma SQLAlchemy
+réel utilisé par le backend (`backend/app/models/`) :
 
 ```bash
 cd tp-db
@@ -55,3 +69,10 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
   (`MUTATION-TESTING.md`).
 - Séance 3 : schéma PostgreSQL complet avec contraintes, transactions, index, extension du schéma
   (`tp-db/`).
+- Séance 4 : séparation `backend/`/`frontend/`, SQLAlchemy + Alembic, couches
+  routers/services/repositories, frontend Jinja2.
+- Séance 5 : authentification JWT (inscription/connexion), autorisation par propriété (403),
+  tests de sécurité (`backend/tests/test_authorization.py`, `test_auth.py`).
+- Séance 6 : outillage agentique (`AGENTS.md`, skill `fiche-feature`, agents
+  planificateur/relecteur) et feature "avis" déroulée avec ce workflow (fiche → plan →
+  implémentation → revue, `docs/features/avis/`).

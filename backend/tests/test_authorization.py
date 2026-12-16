@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import AccesRefuse
 from app.models.item import Item
 from app.models.user import User
+from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
 from app.services.item import ItemService
@@ -161,7 +162,7 @@ def test_owner_id_envoye_dans_le_corps_est_ignore(client_alice: TestClient, bob:
 def test_supprimer_l_item_d_un_autre_leve_acces_refuse(
     db: Session, item_velo: Item, bob: User
 ) -> None:
-    service = ItemService(ItemRepository(db))
+    service = ItemService(ItemRepository(db), AvisRepository(db))
     with pytest.raises(AccesRefuse):
         service.delete(item_velo.id, current_user_id=bob.id)
 

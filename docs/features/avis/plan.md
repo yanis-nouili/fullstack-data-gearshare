@@ -199,6 +199,11 @@ décisions techniques prises en écrivant ce plan :
   - `backend/app/services/item.py`
   - `backend/app/api/deps.py` (`get_item_service` mis à jour)
   - `backend/tests/test_reputation_item.py` (nouveau)
+  - `backend/tests/test_authorization.py` (effet de bord non anticipé par ce plan : le
+    changement de signature de `ItemService.__init__` cassait un appel direct
+    `ItemService(ItemRepository(db))` existant dans ce fichier, corrigé en y ajoutant
+    `AvisRepository(db)` — relevé par le relecteur, ajouté ici après coup pour que la
+    trace reste honnête)
 - **Changements** :
   - `ItemRead` gagne `note_moyenne: float | None` et `nombre_avis: int`.
   - `ItemService.__init__(self, items: ItemRepository, avis: AvisRepository)`.

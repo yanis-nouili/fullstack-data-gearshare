@@ -29,6 +29,20 @@ def test_ac_03_1_moyenne_et_nombre_avis_affiches(
     assert body["nombre_avis"] == 2
 
 
+def test_ac_03_1_moyenne_et_nombre_avis_affiches_dans_la_liste(
+    client_alice: TestClient, client_bob: TestClient, client_carol: TestClient, item_velo: Item
+) -> None:
+    _creer_avis(client_bob, client_alice, item_velo.id, "2028-07-01", "2028-07-05", 4)
+    _creer_avis(client_carol, client_alice, item_velo.id, "2028-07-10", "2028-07-15", 2)
+
+    response = client_alice.get("/items", params={"limit": 100})
+
+    assert response.status_code == 200
+    items = {item["id"]: item for item in response.json()}
+    assert items[item_velo.id]["note_moyenne"] == 3.0
+    assert items[item_velo.id]["nombre_avis"] == 2
+
+
 def test_ac_03_2_pas_encore_davis(client_alice: TestClient, item_velo: Item) -> None:
     response = client_alice.get(f"/items/{item_velo.id}")
 

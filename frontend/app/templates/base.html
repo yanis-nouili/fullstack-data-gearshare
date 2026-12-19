@@ -16,6 +16,7 @@
       <div class="nav-droite">
         {% if current_user %}
           <a href="/mes-reservations">Mes reservations</a>
+          <a href="/favoris">Mes favoris</a>
           <span class="identite">
             {{ (current_user.display_name or current_user.email).split(' ')[0] }}
           </span>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Mes favoris, GearShare{% endblock %}
+
+{% block content %}
+<h1>Mes favoris</h1>
+
+{% if items %}
+  <table>
+    <thead>
+      <tr><th>Objet</th><th>Proprietaire</th><th>Tarif / jour</th><th>Statut</th><th>Note</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td><a href="/items/{{ item.id }}">{{ item.titre }}</a></td>
+          <td>{{ item.owner.display_name }}</td>
+          <td>{{ item.tarif_jour }} €</td>
+          <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
+          <td>
+            {% if item.note_moyenne is not none %}
+              {{ item.note_moyenne }} / 5 ({{ item.nombre_avis }})
+            {% else %}
+              Pas encore d'avis
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="/items/{{ item.id }}/favori/retirer">
+              <input type="hidden" name="retour" value="favoris">
+              <button type="submit" class="bouton-favori bouton-favori-actif"
+                      title="Retirer des favoris" aria-label="Retirer des favoris">&#9829;</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Aucun favori pour le moment.</p>
+{% endif %}
+{% endblock %}

@@ -16,6 +16,18 @@
   {% endif %}
 </p>
 
+{% if current_user and current_user.id != item.owner_id %}
+  {% if est_favori %}
+    <form method="post" action="/items/{{ item.id }}/favori/retirer">
+      <button type="submit">Retirer des favoris</button>
+    </form>
+  {% else %}
+    <form method="post" action="/items/{{ item.id }}/favori/ajouter">
+      <button type="submit">Ajouter aux favoris</button>
+    </form>
+  {% endif %}
+{% endif %}
+
 {% if erreur %}
   <p class="alerte alerte-erreur">{{ erreur }}</p>
 {% endif %}

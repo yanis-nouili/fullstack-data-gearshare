@@ -112,6 +112,15 @@ class ApiClient:
     def close_reservation(self, token: str | None, reservation_id: int) -> dict[str, Any]:
         return self._send("POST", f"/reservations/{reservation_id}/cloturer", token=token)
 
+    def list_favoris(self, token: str | None) -> list[dict[str, Any]]:
+        return self._send("GET", "/favoris", token=token)
+
+    def add_favori(self, token: str | None, item_id: int) -> None:
+        self._send("POST", f"/items/{item_id}/favori", token=token)
+
+    def remove_favori(self, token: str | None, item_id: int) -> None:
+        self._send("DELETE", f"/items/{item_id}/favori", token=token)
+
     def create_avis(
         self, token: str | None, reservation_id: int, note: int, commentaire: str | None
     ) -> dict[str, Any]:

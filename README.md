@@ -76,3 +76,7 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
 - Séance 6 : outillage agentique (`AGENTS.md`, skill `fiche-feature`, agents
   planificateur/relecteur) et feature "avis" déroulée avec ce workflow (fiche → plan →
   implémentation → revue, `docs/features/avis/`).
+- Post-séance 6 : feature bonus "notation de l'emprunteur" (`docs/features/notation-emprunteur/`,
+  même workflow fiche → plan → implémentation → revue avec mutation testing), retour
+  d'expérience honnête par feature (`docs/features/<nom>/retour.md`), affichage de
+  l'identité connectée dans l'en-tête.

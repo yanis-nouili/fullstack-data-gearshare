@@ -10,7 +10,7 @@
 {% if items %}
   <table>
     <thead>
-      <tr><th>Objet</th><th>Proprietaire</th><th>Tarif / jour</th><th>Statut</th><th>Note</th></tr>
+      <tr><th>Objet</th><th>Proprietaire</th><th>Tarif / jour</th><th>Statut</th><th>Note</th><th>Favori</th></tr>
     </thead>
     <tbody>
       {% for item in items %}
@@ -24,6 +24,21 @@
               {{ item.note_moyenne }} / 5 ({{ item.nombre_avis }})
             {% else %}
               Pas encore d'avis
+            {% endif %}
+          </td>
+          <td>
+            {% if current_user and current_user.id != item.owner_id %}
+              {% if item.id in favoris_ids %}
+                <form method="post" action="/items/{{ item.id }}/favori/retirer">
+                  <input type="hidden" name="retour" value="items">
+                  <button type="submit">Retirer</button>
+                </form>
+              {% else %}
+                <form method="post" action="/items/{{ item.id }}/favori/ajouter">
+                  <input type="hidden" name="retour" value="items">
+                  <button type="submit">Ajouter aux favoris</button>
+                </form>
+              {% endif %}
             {% endif %}
           </td>
         </tr>

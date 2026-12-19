@@ -11,9 +11,18 @@ router = APIRouter()
 
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request) -> HTMLResponse:
+def list_items_page(request: Request, token: Token) -> HTMLResponse:
     items = api_client.list_items()
-    return templates.TemplateResponse(request, "items/list.html", {"items": items})
+    favoris_ids: set[int] = set()
+    if token:
+        try:
+            favoris_ids = {f["id"] for f in api_client.list_favoris(token)}
+        except ApiError as exc:
+            if exc.status_code != 401:
+                raise
+    return templates.TemplateResponse(
+        request, "items/list.html", {"items": items, "favoris_ids": favoris_ids}
+    )
 
 
 @router.get("/items/new", response_class=HTMLResponse)

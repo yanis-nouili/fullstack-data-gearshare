@@ -95,6 +95,12 @@ class ApiClient:
             },
         )
 
+    def get_mes_reservations(
+        self, token: str | None, *, statut: str | None = None
+    ) -> dict[str, Any]:
+        params = {"statut": statut} if statut else {}
+        return self._send("GET", "/reservations/mes-reservations", token=token, params=params)
+
     def cancel_reservation(self, token: str | None, reservation_id: int) -> dict[str, Any]:
         return self._send(
             "PATCH",

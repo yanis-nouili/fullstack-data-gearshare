@@ -1,8 +1,10 @@
+import builtins
 from datetime import date
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
+from app.models.item import Item
 from app.models.reservation import Reservation
 
 
@@ -43,3 +45,26 @@ class ReservationRepository:
             stmt = stmt.where(Reservation.item_id == item_id)
         stmt = stmt.order_by(Reservation.id).offset(skip).limit(limit)
         return list(self.db.scalars(stmt))
+
+    def list_emprunts(
+        self, borrower_id: int, *, statuts: builtins.list[str]
+    ) -> builtins.list[Reservation]:
+        stmt = (
+            select(Reservation)
+            .options(selectinload(Reservation.item), selectinload(Reservation.borrower))
+            .where(Reservation.borrower_id == borrower_id, Reservation.statut.in_(statuts))
+            .order_by(Reservation.date_debut.desc())
+        )
+        return builtins.list(self.db.scalars(stmt))
+
+    def list_prets(
+        self, owner_id: int, *, statuts: builtins.list[str]
+    ) -> builtins.list[Reservation]:
+        stmt = (
+            select(Reservation)
+            .join(Item, Reservation.item_id == Item.id)
+            .options(selectinload(Reservation.item), selectinload(Reservation.borrower))
+            .where(Item.owner_id == owner_id, Reservation.statut.in_(statuts))
+            .order_by(Reservation.date_debut.desc())
+        )
+        return builtins.list(self.db.scalars(stmt))

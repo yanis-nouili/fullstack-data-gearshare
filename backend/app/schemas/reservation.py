@@ -35,3 +35,13 @@ class ReservationRead(BaseModel):
     statut: str
     emprunteur_note_moyenne: float | None
     emprunteur_nombre_avis: int
+
+
+class ReservationMineRead(ReservationRead):
+    item_titre: str
+    emprunteur_display_name: str
+
+
+class MesReservationsRead(BaseModel):
+    emprunts: list[ReservationMineRead]
+    prets: list[ReservationMineRead]

@@ -1,3 +1,4 @@
+import builtins
 from datetime import date
 
 from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
@@ -5,6 +6,8 @@ from app.models.reservation import Reservation
 from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
+
+STATUTS_PAR_DEFAUT = ["active", "terminee"]
 
 
 class ReservationService:
@@ -20,6 +23,11 @@ class ReservationService:
             reservation.emprunteur_note_moyenne,
             reservation.emprunteur_nombre_avis,
         ) = self.avis.stats_for_emprunteur(reservation.borrower_id)
+        return reservation
+
+    def _avec_item_titre(self, reservation: Reservation) -> Reservation:
+        reservation.item_titre = reservation.item.titre
+        reservation.emprunteur_display_name = reservation.borrower.display_name
         return reservation
 
     def creer(
@@ -77,3 +85,17 @@ class ReservationService:
             raise ConflitMetier(f"Reservation {reservation_id} deja annulee")
         reservation.statut = "annulee"
         return reservation
+
+    def mes_reservations(
+        self, *, user_id: int, statut: str | None = None
+    ) -> tuple[builtins.list[Reservation], builtins.list[Reservation]]:
+        statuts = [statut] if statut is not None else STATUTS_PAR_DEFAUT
+        emprunts = [
+            self._avec_item_titre(self._avec_reputation_emprunteur(r))
+            for r in self.reservations.list_emprunts(user_id, statuts=statuts)
+        ]
+        prets = [
+            self._avec_item_titre(self._avec_reputation_emprunteur(r))
+            for r in self.reservations.list_prets(user_id, statuts=statuts)
+        ]
+        return emprunts, prets

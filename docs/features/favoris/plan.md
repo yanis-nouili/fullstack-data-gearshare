@@ -354,6 +354,16 @@ affichage normal des objets indisponibles avec leur statut), plus décisions tec
   - `frontend/app/templates/items/detail.html`
   - `frontend/app/templates/favoris/liste.html` (nouveau)
   - `frontend/app/templates/base.html`
+
+> **Addendum (post-plan, à la demande de l'utilisateur pendant la recette)** : le même bouton
+> cœur ajouter/retirer a été étendu à la liste `/items` (une colonne par ligne), pour voir et
+> changer ses favoris sans ouvrir chaque objet. Fichiers supplémentaires touchés :
+> `frontend/app/templates/items/list.html`, `frontend/app/routers/items.py`
+> (`list_items_page` calcule `favoris_ids` du même user, même garde-fou 401 que pour
+> `est_favori`), `frontend/app/static/style.css`. Le bouton a aussi été restylé en cœur seul
+> sans chrome de bouton (classe `.bouton-favori`), sur demande explicite ("comme sur Vinted").
+> Le paramètre `retour` des deux routes frontend (`ajouter_favori`/`retirer_favori`) a été
+> généralisé pour accepter `"items"` en plus de `"favoris"`.
 - **Changements** :
   - `api_client.py` :
     - `add_favori(self, token: str | None, item_id: int) -> None` → `self._send("POST",

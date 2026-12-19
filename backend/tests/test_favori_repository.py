@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -66,13 +67,24 @@ def test_list_for_user_filtre_par_utilisateur(
 def test_list_for_user_trie_par_created_at_ascendant(
     db: Session, item_velo: Item, alice: User, bob: User
 ) -> None:
+    # PostgreSQL fige now() pour toute la duree d'une transaction : dans la fixture de
+    # test (une seule transaction non commitee), server_default=func.now() renverrait
+    # la meme valeur pour les deux favoris, et le test passerait "par hasard" (l'ordre
+    # physique des lignes suit l'ordre d'insertion). On fixe donc created_at explicitement,
+    # et on insere en PREMIER celui dont le timestamp est le PLUS TARDIF (id le plus petit),
+    # pour que seul un veritable ORDER BY created_at puisse produire le bon resultat.
     autre_item = Item(owner_id=alice.id, titre="Calculatrice", tarif_jour=Decimal("2.00"))
     db.add(autre_item)
     db.flush()
 
-    premier = _favori(db, bob, item_velo)
-    second = _favori(db, bob, autre_item)
+    maintenant = datetime.now(timezone.utc)
+    plus_tard = Favori(
+        user_id=bob.id, item_id=autre_item.id, created_at=maintenant + timedelta(minutes=5)
+    )
+    plus_tot = Favori(user_id=bob.id, item_id=item_velo.id, created_at=maintenant)
+    db.add_all([plus_tard, plus_tot])
+    db.flush()
 
     resultat = FavoriRepository(db).list_for_user(bob.id)
 
-    assert [f.id for f in resultat] == [premier.id, second.id]
+    assert [f.id for f in resultat] == [plus_tot.id, plus_tard.id]

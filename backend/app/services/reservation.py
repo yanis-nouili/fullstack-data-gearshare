@@ -36,6 +36,8 @@ class ReservationService:
         item = self.items.get(item_id)
         if item is None:
             raise RessourceIntrouvable(f"Item {item_id} introuvable")
+        if item.owner_id == borrower_id:
+            raise AccesRefuse("Vous ne pouvez pas reserver votre propre materiel")
         if not item.disponible:
             raise ConflitMetier("Ce materiel n'est pas disponible")
         if self.reservations.find_chevauchements(item_id, debut, fin):

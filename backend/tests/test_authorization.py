@@ -95,6 +95,16 @@ def test_authentifie_peut_reserver(client_bob: TestClient, item_velo: Item) -> N
     assert response.status_code == 201
 
 
+def test_proprietaire_ne_peut_pas_reserver_son_propre_item(
+    client_alice: TestClient, item_velo: Item
+) -> None:
+    response = client_alice.post(
+        "/reservations",
+        json={"item_id": item_velo.id, "date_debut": "2027-01-10", "date_fin": "2027-01-15"},
+    )
+    assert response.status_code == 403
+
+
 # --- Annuler une reservation : emprunteur ou proprietaire de l'item ---
 
 

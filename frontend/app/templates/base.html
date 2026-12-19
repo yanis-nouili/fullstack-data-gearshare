@@ -9,15 +9,22 @@
 <body>
   <header>
     <nav>
-      <a href="/" class="logo">GearShare</a>
-      <a href="/items">Objets</a>
-      {% if request.cookies.get("access_token") %}
-        <form method="post" action="/deconnexion">
-          <button type="submit">Se deconnecter</button>
-        </form>
-      {% else %}
-        <a href="/connexion">Se connecter</a>
-      {% endif %}
+      <div class="nav-gauche">
+        <a href="/" class="logo">GearShare</a>
+        <a href="/items">Objets</a>
+      </div>
+      <div class="nav-droite">
+        {% if current_user %}
+          <span class="identite">
+            {{ (current_user.display_name or current_user.email).split(' ')[0] }}
+          </span>
+          <form method="post" action="/deconnexion">
+            <button type="submit" class="bouton-discret">Se deconnecter</button>
+          </form>
+        {% else %}
+          <a href="/connexion">Se connecter</a>
+        {% endif %}
+      </div>
     </nav>
   </header>
   <main>

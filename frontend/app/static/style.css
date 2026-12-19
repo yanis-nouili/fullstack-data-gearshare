@@ -19,7 +19,8 @@ main {
 
 nav {
   display: flex;
-  gap: 1.5rem;
+  justify-content: space-between;
+  align-items: center;
   padding: 1rem;
   background: var(--couleur-principale);
 }
@@ -27,6 +28,29 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
+}
+
+.nav-gauche,
+.nav-droite {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.nav-droite form {
+  display: block;
+  margin: 0;
+}
+
+.identite {
+  color: white;
+  font-weight: 600;
+}
+
+.bouton-discret {
+  background: transparent;
+  color: white;
+  border: 1px solid white;
 }
 
 table {

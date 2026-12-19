@@ -39,7 +39,6 @@ def reserver(
                 "reservations": reservations,
                 "erreur": erreur,
                 "saisie": {"date_debut": date_debut, "date_fin": date_fin},
-                "current_user": api_client.get_current_user(token) if token else None,
             },
             status_code=exc.status_code,
         )
@@ -67,7 +66,6 @@ def annuler_reservation(
                 "item": item,
                 "reservations": reservations,
                 "erreur": "Cette reservation est deja annulee.",
-                "current_user": api_client.get_current_user(token) if token else None,
             },
             status_code=409,
         )
@@ -95,7 +93,6 @@ def cloturer_reservation(
                 "item": item,
                 "reservations": reservations,
                 "erreur": "Cette reservation n'est pas active.",
-                "current_user": api_client.get_current_user(token) if token else None,
             },
             status_code=409,
         )
@@ -127,7 +124,6 @@ def laisser_avis(
                 "item": item,
                 "reservations": reservations,
                 "erreur": erreur,
-                "current_user": api_client.get_current_user(token) if token else None,
             },
             status_code=exc.status_code,
         )

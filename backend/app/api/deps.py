@@ -10,11 +10,13 @@ from app.core.security import decode_access_token
 from app.db.session import SessionLocal
 from app.models.user import User
 from app.repositories.avis import AvisRepository
+from app.repositories.favori import FavoriRepository
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
 from app.repositories.user import UserRepository
 from app.services.auth import AuthService
 from app.services.avis import AvisService
+from app.services.favori import FavoriService
 from app.services.item import ItemService
 from app.services.reservation import ReservationService
 
@@ -53,6 +55,13 @@ def get_avis_service(db: DbSession) -> AvisService:
 
 
 AvisServiceDep = Annotated[AvisService, Depends(get_avis_service)]
+
+
+def get_favori_service(db: DbSession) -> FavoriService:
+    return FavoriService(FavoriRepository(db), ItemRepository(db), AvisRepository(db))
+
+
+FavoriServiceDep = Annotated[FavoriService, Depends(get_favori_service)]
 
 
 def get_auth_service(db: DbSession) -> AuthService:

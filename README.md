@@ -79,4 +79,5 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
 - Post-séance 6 : feature bonus "notation de l'emprunteur" (`docs/features/notation-emprunteur/`,
   même workflow fiche → plan → implémentation → revue avec mutation testing), retour
   d'expérience honnête par feature (`docs/features/<nom>/retour.md`), affichage de
-  l'identité connectée dans l'en-tête.
+  l'identité connectée dans l'en-tête, feature "mes réservations"
+  (`docs/features/mes-reservations/`, page `/mes-reservations` listant emprunts et prêts).

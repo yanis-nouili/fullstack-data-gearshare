@@ -1,8 +1,15 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Path, Query
 
 from app.api.deps import AvisServiceDep, CurrentUser, ReservationServiceDep, get_current_user
 from app.schemas.avis import AvisCreate, AvisRead
-from app.schemas.reservation import ReservationCancel, ReservationCreate, ReservationRead
+from app.schemas.reservation import (
+    MesReservationsRead,
+    ReservationCancel,
+    ReservationCreate,
+    ReservationRead,
+)
 
 router = APIRouter(
     prefix="/reservations", tags=["reservations"], dependencies=[Depends(get_current_user)]
@@ -19,6 +26,16 @@ def create_reservation(
         debut=payload.date_debut,
         fin=payload.date_fin,
     )
+
+
+@router.get("/mes-reservations", response_model=MesReservationsRead)
+def mes_reservations(
+    current_user: CurrentUser,
+    service: ReservationServiceDep,
+    statut: Literal["active", "terminee", "annulee"] | None = Query(default=None),
+) -> MesReservationsRead:
+    emprunts, prets = service.mes_reservations(user_id=current_user.id, statut=statut)
+    return MesReservationsRead(emprunts=emprunts, prets=prets)
 
 
 @router.get("", response_model=list[ReservationRead])

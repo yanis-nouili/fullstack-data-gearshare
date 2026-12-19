@@ -89,14 +89,27 @@ td form {
   margin: 0;
 }
 
+.form-favori {
+  display: inline-block;
+  max-width: none;
+  margin: 0;
+}
+
 .bouton-favori {
-  background: transparent;
+  background: none;
+  border: none;
+  padding: 0;
   color: #9ca3af;
-  border: 1px solid #d1d5db;
-  font-size: 1rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.1s ease, color 0.1s ease;
+}
+
+.bouton-favori:hover {
+  transform: scale(1.15);
 }
 
 .bouton-favori-actif {
   color: #dc2626;
-  border-color: #dc2626;
 }

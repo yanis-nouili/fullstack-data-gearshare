@@ -7,6 +7,16 @@
 
 <p><a href="/items/new">Proposer un objet</a></p>
 
+<form method="get" action="/items" class="form-recherche">
+  <label for="q">Rechercher</label>
+  <input type="text" id="q" name="q" value="{{ q or '' }}" placeholder="Titre de l'objet">
+  <label for="disponible">
+    <input type="checkbox" id="disponible" name="disponible" value="true" {{ "checked" if disponible }}>
+    Disponible seulement
+  </label>
+  <button type="submit">Chercher</button>
+</form>
+
 {% if items %}
   <table>
     <thead>
@@ -47,6 +57,8 @@
       {% endfor %}
     </tbody>
   </table>
+{% elif q or disponible %}
+  <p>Aucun objet ne correspond à votre recherche.</p>
 {% else %}
   <p>Aucun objet pour le moment.</p>
 {% endif %}

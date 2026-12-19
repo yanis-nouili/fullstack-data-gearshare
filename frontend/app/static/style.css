@@ -113,3 +113,18 @@ td form {
 .bouton-favori-actif {
   color: #dc2626;
 }
+
+.form-recherche {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: none;
+  margin-bottom: 1rem;
+}
+
+.form-recherche label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}

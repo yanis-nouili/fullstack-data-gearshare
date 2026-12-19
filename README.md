@@ -82,4 +82,6 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
   l'identité connectée dans l'en-tête, feature "mes réservations"
   (`docs/features/mes-reservations/`, page `/mes-reservations` listant emprunts et prêts),
   correction de l'auto-réservation (403 sur son propre objet), feature "favoris"
-  (`docs/features/favoris/`, bouton favori sur `/items` et la page objet, page `/favoris`).
+  (`docs/features/favoris/`, bouton favori sur `/items` et la page objet, page `/favoris`),
+  feature "recherche-items" (`docs/features/recherche-items/`, recherche par titre et filtre de
+  disponibilité sur `/items`).

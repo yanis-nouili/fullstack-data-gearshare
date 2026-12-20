@@ -37,6 +37,17 @@ nav a {
   gap: 1.5rem;
 }
 
+.lien-objets {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+}
+
+.lien-objets:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
 .nav-droite form {
   display: block;
   margin: 0;

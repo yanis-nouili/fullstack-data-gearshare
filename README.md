@@ -84,4 +84,6 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
   correction de l'auto-réservation (403 sur son propre objet), feature "favoris"
   (`docs/features/favoris/`, bouton favori sur `/items` et la page objet, page `/favoris`),
   feature "recherche-items" (`docs/features/recherche-items/`, recherche par titre et filtre de
-  disponibilité sur `/items`).
+  disponibilité sur `/items`), feature "messagerie" (`docs/features/messagerie/`, contact direct
+  avec le propriétaire d'un objet sans réservation, pages `/messages` et `/messages/{id}`, badge
+  de messages non lus).

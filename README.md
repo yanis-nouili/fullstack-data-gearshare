@@ -31,6 +31,20 @@ docker compose up -d
 
 Backend sur `http://localhost:8000` (doc interactive : `/docs`), frontend sur `http://localhost:8080`.
 
+## Pour tester l'application
+
+La base de données d'un `docker compose up -d` fraîchement lancé est vide : il n'y a pas de
+compte de démonstration avec un mot de passe connu. Pour explorer l'app :
+
+1. Aller sur `http://localhost:8080/inscription` et créer un premier compte (ex. `a@esiee.fr`).
+2. Se connecter avec ce compte et créer un objet (`/items` → formulaire de création).
+3. Se déconnecter, créer un second compte (ex. `b@esiee.fr`) : la plupart des features ont du
+   sens entre deux comptes différents (réserver, mettre en favori, contacter le propriétaire,
+   laisser un avis, noter l'emprunteur).
+4. Avec le compte B, aller sur l'objet créé par A pour réserver, mettre en favori, ou cliquer
+   sur "Contacter le propriétaire" (page `/items/{id}`) pour tester la messagerie
+   (`/messages`).
+
 ## Lancer les tests
 
 ```bash
@@ -60,6 +74,23 @@ Contenu : `sql/init/01-schema.sql` et `02-seed.sql` (schéma et données de base
 (extension avec avis et tags), `sql/requetes.sql` (requêtes de l'étape 3), `sql/tests-contraintes.sql`
 (preuve que les contraintes fonctionnent), `MESURES.md` (index et `EXPLAIN ANALYZE`),
 `REVIEW-schema.md` (décisions de conception et grille de review).
+
+## Features ajoutées après la séance 6 et démarche suivie
+
+Chaque feature listée ci-dessous a son propre dossier `docs/features/<nom>/` avec :
+`fiche.md` (besoin, user stories, critères d'acceptation, décisions), `plan.md` (plan
+d'implémentation étape par étape) et `retour.md` (retour d'expérience honnête : ce qui a
+fonctionné, ce qui a été compliqué, ce qui serait fait différemment) :
+
+- `docs/features/avis/` — avis sur un objet après une réservation terminée (séance 6).
+- `docs/features/notation-emprunteur/` — symétrique : le propriétaire note l'emprunteur.
+- `docs/features/mes-reservations/` — page listant mes emprunts et mes prêts.
+- `docs/features/favoris/` — mettre un objet en favori, page dédiée.
+- `docs/features/recherche-items/` — recherche par titre et filtre de disponibilité.
+- `docs/features/messagerie/` — contact direct avec le propriétaire d'un objet, sans
+  réservation requise, badge de messages non lus.
+
+Chaque tag git `feature-<nom>` marque l'état du dépôt juste après le merge de cette feature.
 
 ## État du projet par séance
 

@@ -154,3 +154,54 @@ td form {
   color: var(--couleur-principale);
   white-space: nowrap;
 }
+
+.fil-messages {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.message {
+  display: flex;
+}
+
+.message-autre {
+  justify-content: flex-start;
+}
+
+.message-moi {
+  justify-content: flex-end;
+}
+
+.message-bulle {
+  max-width: 65%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  background: #f3f4f6;
+}
+
+.message-moi .message-bulle {
+  background: var(--couleur-principale);
+  color: white;
+}
+
+.message-contenu {
+  margin: 0 0 0.3rem 0;
+  white-space: pre-wrap;
+}
+
+.message-meta {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.form-repondre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 65%;
+}

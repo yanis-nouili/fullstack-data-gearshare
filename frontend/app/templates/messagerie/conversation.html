@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation, GearShare{% endblock %}
+
+{% block content %}
+<h1>Conversation</h1>
+
+{% if erreur %}
+  <p class="alerte alerte-erreur">{{ erreur }}</p>
+{% endif %}
+
+{% if messages %}
+  <ul class="liste-messages">
+    {% for message in messages %}
+      <li>
+        <strong>{{ message.auteur.display_name }}</strong>
+        <span>{{ message.created_at }}</span>
+        <p>{{ message.contenu }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Aucun message pour le moment.</p>
+{% endif %}
+
+<form method="post" action="/messages/{{ conversation_id }}/repondre">
+  <label for="contenu">Repondre</label>
+  <textarea id="contenu" name="contenu" required maxlength="2000"></textarea>
+  <button type="submit">Envoyer</button>
+</form>
+
+<p><a href="/messages">Retour a mes messages</a></p>
+{% endblock %}

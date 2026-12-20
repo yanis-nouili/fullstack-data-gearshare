@@ -128,6 +128,31 @@ class ApiClient:
     def remove_favori(self, token: str | None, item_id: int) -> None:
         self._send("DELETE", f"/items/{item_id}/favori", token=token)
 
+    def send_item_message(
+        self, token: str | None, item_id: int, contenu: str
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST", f"/items/{item_id}/messages", token=token, json={"contenu": contenu}
+        )
+
+    def list_conversations(self, token: str | None) -> list[dict[str, Any]]:
+        return self._send("GET", "/conversations", token=token)
+
+    def get_conversation_messages(
+        self, token: str | None, conversation_id: int
+    ) -> list[dict[str, Any]]:
+        return self._send("GET", f"/conversations/{conversation_id}/messages", token=token)
+
+    def reply_conversation(
+        self, token: str | None, conversation_id: int, contenu: str
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            f"/conversations/{conversation_id}/messages",
+            token=token,
+            json={"contenu": contenu},
+        )
+
     def create_avis(
         self, token: str | None, reservation_id: int, note: int, commentaire: str | None
     ) -> dict[str, Any]:

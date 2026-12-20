@@ -28,6 +28,15 @@
               title="Ajouter aux favoris" aria-label="Ajouter aux favoris">&#9825;</button>
     </form>
   {% endif %}
+
+  <details>
+    <summary>Contacter le proprietaire</summary>
+    <form method="post" action="/items/{{ item.id }}/messages">
+      <label for="contenu-contact">Message</label>
+      <textarea id="contenu-contact" name="contenu" required maxlength="2000"></textarea>
+      <button type="submit">Envoyer</button>
+    </form>
+  </details>
 {% endif %}
 
 {% if erreur %}

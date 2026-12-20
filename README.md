@@ -33,8 +33,20 @@ Backend sur `http://localhost:8000` (doc interactive : `/docs`), frontend sur `h
 
 ## Pour tester l'application
 
-La base de données d'un `docker compose up -d` fraîchement lancé est vide : il n'y a pas de
-compte de démonstration avec un mot de passe connu. Pour explorer l'app :
+La base de données d'un `docker compose up -d` fraîchement lancé est vide. Deux options :
+
+**Option rapide (recommandée)** — peupler deux comptes de démo et trois objets :
+
+```bash
+docker compose exec backend python -m app.seed
+```
+
+Comptes créés : `demo.alice@esiee.fr` et `demo.bob@esiee.fr`, mot de passe
+`DemoGearShare123` pour les deux (affiché aussi par le script). Alice possède les objets, Bob
+peut immédiatement réserver/favoriser/contacter sans rien créer. Le script est idempotent (ne
+fait rien s'il a déjà été lancé).
+
+**Option manuelle** — créer ses propres comptes :
 
 1. Aller sur `http://localhost:8080/inscription` et créer un premier compte (ex. `a@esiee.fr`).
 2. Se connecter avec ce compte et créer un objet (`/items` → formulaire de création).

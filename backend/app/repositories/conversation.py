@@ -42,6 +42,11 @@ class ConversationRepository:
         return message
 
     def list_for_user(self, user_id: int) -> list[Conversation]:
+        dernier_message = (
+            select(func.max(Message.created_at))
+            .where(Message.conversation_id == Conversation.id)
+            .scalar_subquery()
+        )
         stmt = (
             select(Conversation)
             .join(Item, Conversation.item_id == Item.id)
@@ -50,7 +55,7 @@ class ConversationRepository:
                 selectinload(Conversation.initiateur),
             )
             .where((Conversation.initiateur_id == user_id) | (Item.owner_id == user_id))
-            .order_by(Conversation.created_at.desc())
+            .order_by(dernier_message.desc())
         )
         return list(self.db.scalars(stmt))
 

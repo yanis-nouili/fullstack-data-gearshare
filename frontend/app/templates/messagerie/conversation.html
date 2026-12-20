@@ -10,16 +10,23 @@
 {% endif %}
 
 {% if messages %}
-  <ul class="fil-messages">
-    {% for message in messages %}
-      <li class="message {{ 'message-moi' if current_user and message.auteur_id == current_user.id else 'message-autre' }}">
-        <div class="message-bulle">
-          <p class="message-contenu">{{ message.contenu }}</p>
-          <span class="message-meta">{{ message.auteur.display_name }} &middot; {{ message.created_at | date_fr }}</span>
-        </div>
-      </li>
-    {% endfor %}
-  </ul>
+  <div id="conteneur-fil" class="conteneur-fil">
+    <ul class="fil-messages">
+      {% for message in messages %}
+        <li class="message {{ 'message-moi' if current_user and message.auteur_id == current_user.id else 'message-autre' }}">
+          <div class="message-bulle">
+            <p class="message-contenu">{{ message.contenu }}</p>
+            <span class="message-meta" title="{{ message.created_at | date_fr }}">
+              {{ message.auteur.display_name }} &middot; {{ message.created_at | date_relative }}
+            </span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <script>
+    document.getElementById("conteneur-fil").scrollTop = document.getElementById("conteneur-fil").scrollHeight;
+  </script>
 {% else %}
   <p>Aucun message pour le moment.</p>
 {% endif %}

@@ -166,3 +166,46 @@ def test_toucher_lecture_proprietaire_met_a_jour_la_bonne_colonne(
 
     assert conversation.lu_proprietaire_at is not None
     assert conversation.lu_initiateur_at is None
+
+
+def test_list_for_user_trie_par_dernier_message_pas_par_creation(
+    db: Session, item_velo: Item, alice: User, bob: User
+) -> None:
+    # Conversation.created_at explicitement CONTRADICTOIRE avec l'ordre attendu : si le
+    # tri se basait par erreur sur Conversation.created_at, B sortirait avant A (B est plus
+    # "recente" a la creation). Mais A a recu un message bien plus tard : le bon tri (par
+    # dernier message) doit donc renvoyer [A, B], l'oppose de ce que donnerait le mutant.
+    deuxieme_item = Item(titre="Perceuse", tarif_jour=2, disponible=True, owner_id=alice.id)
+    db.add(deuxieme_item)
+    db.flush()
+
+    t0 = datetime.now(timezone.utc)
+
+    conversation_a = Conversation(item_id=item_velo.id, initiateur_id=bob.id, created_at=t0)
+    db.add(conversation_a)
+    db.flush()
+    db.add(Message(
+        conversation_id=conversation_a.id, auteur_id=bob.id, contenu="Premier", created_at=t0,
+    ))
+    db.flush()
+
+    conversation_b = Conversation(
+        item_id=deuxieme_item.id, initiateur_id=bob.id, created_at=t0 + timedelta(minutes=10),
+    )
+    db.add(conversation_b)
+    db.flush()
+    db.add(Message(
+        conversation_id=conversation_b.id, auteur_id=bob.id, contenu="Second",
+        created_at=t0 + timedelta(minutes=10),
+    ))
+    db.flush()
+
+    db.add(Message(
+        conversation_id=conversation_a.id, auteur_id=bob.id, contenu="Relance",
+        created_at=t0 + timedelta(hours=1),
+    ))
+    db.flush()
+
+    resultat = ConversationRepository(db).list_for_user(bob.id)
+
+    assert [c.id for c in resultat] == [conversation_a.id, conversation_b.id]

@@ -252,3 +252,14 @@ td form {
 .form-contact button {
   align-self: flex-start;
 }
+
+.conteneur-fil {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding-right: 0.25rem;
+}
+
+.conteneur-fil .fil-messages {
+  margin: 0;
+}

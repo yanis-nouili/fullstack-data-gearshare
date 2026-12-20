@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Mes messages, GearShare{% endblock %}
+
+{% block content %}
+<h1>Mes messages</h1>
+
+{% if conversations %}
+  <table>
+    <thead>
+      <tr><th>Objet</th><th>Avec</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for conversation in conversations %}
+        <tr>
+          <td>{{ conversation.item_titre }}</td>
+          <td>{{ conversation.autre_participant.display_name }}</td>
+          <td>
+            <a href="/messages/{{ conversation.id }}">Voir la conversation</a>
+            {% if conversation.non_lus > 0 %}
+              <span class="badge-non-lus">{{ conversation.non_lus }}</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Vous n'avez aucune conversation pour le moment.</p>
+{% endif %}
+{% endblock %}

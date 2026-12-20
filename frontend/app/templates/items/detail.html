@@ -17,17 +17,29 @@
 </p>
 
 {% if current_user and current_user.id != item.owner_id %}
-  {% if est_favori %}
-    <form method="post" action="/items/{{ item.id }}/favori/retirer" class="form-favori">
-      <button type="submit" class="bouton-favori bouton-favori-actif"
-              title="Retirer des favoris" aria-label="Retirer des favoris">&#9829;</button>
+  <div class="barre-actions-item">
+    {% if est_favori %}
+      <form method="post" action="/items/{{ item.id }}/favori/retirer" class="form-favori">
+        <button type="submit" class="bouton-favori bouton-favori-actif"
+                title="Retirer des favoris" aria-label="Retirer des favoris">&#9829;</button>
+      </form>
+    {% else %}
+      <form method="post" action="/items/{{ item.id }}/favori/ajouter" class="form-favori">
+        <button type="submit" class="bouton-favori"
+                title="Ajouter aux favoris" aria-label="Ajouter aux favoris">&#9825;</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="carte-contact">
+    <h2>Contacter le proprietaire</h2>
+    <form method="post" action="/items/{{ item.id }}/messages" class="form-contact">
+      <label for="contenu-contact">Votre message</label>
+      <textarea id="contenu-contact" name="contenu" required maxlength="2000"
+                placeholder="Bonjour, cet objet est-il disponible ?"></textarea>
+      <button type="submit">Envoyer le message</button>
     </form>
-  {% else %}
-    <form method="post" action="/items/{{ item.id }}/favori/ajouter" class="form-favori">
-      <button type="submit" class="bouton-favori"
-              title="Ajouter aux favoris" aria-label="Ajouter aux favoris">&#9825;</button>
-    </form>
-  {% endif %}
+  </div>
 {% endif %}
 
 {% if erreur %}

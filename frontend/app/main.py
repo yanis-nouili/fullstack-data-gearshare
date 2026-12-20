@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api_client import ApiError
 from app.auth import COOKIE_JETON
-from app.routers import auth, favoris, items, reservations
+from app.routers import auth, favoris, items, messagerie, reservations
 from app.templating import BASE_DIR, templates
 
 app = FastAPI(title="GearShare, frontend")
@@ -15,6 +15,7 @@ app.include_router(auth.router)
 app.include_router(items.router)
 app.include_router(reservations.router)
 app.include_router(favoris.router)
+app.include_router(messagerie.router)
 
 
 @app.get("/")

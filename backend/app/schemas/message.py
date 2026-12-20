@@ -34,3 +34,4 @@ class ConversationRead(BaseModel):
     item_id: int
     item_titre: str
     autre_participant: AuteurRead
+    non_lus: int

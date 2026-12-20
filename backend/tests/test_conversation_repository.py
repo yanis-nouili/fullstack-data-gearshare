@@ -109,3 +109,60 @@ def test_list_messages_tries_par_date_ascendante(
     resultat = ConversationRepository(db).list_messages(conversation.id)
 
     assert [m.id for m in resultat] == [plus_tot.id, plus_tard.id]
+
+
+def test_compter_messages_depuis_exclut_mes_propres_messages(
+    db: Session, item_velo: Item, alice: User, bob: User
+) -> None:
+    conversation = _conversation(db, item_velo, bob)
+    db.add(Message(conversation_id=conversation.id, auteur_id=bob.id, contenu="Bonjour"))
+    db.flush()
+
+    assert ConversationRepository(db).compter_messages_depuis(
+        conversation.id, depuis=None, exclure_auteur_id=bob.id
+    ) == 0
+    assert ConversationRepository(db).compter_messages_depuis(
+        conversation.id, depuis=None, exclure_auteur_id=alice.id
+    ) == 1
+
+
+def test_compter_messages_depuis_ignore_les_messages_anterieurs(
+    db: Session, item_velo: Item, alice: User, bob: User
+) -> None:
+    conversation = _conversation(db, item_velo, bob)
+    coupure = datetime.now(timezone.utc)
+    db.add(Message(
+        conversation_id=conversation.id, auteur_id=bob.id, contenu="Avant",
+        created_at=coupure - timedelta(minutes=5),
+    ))
+    db.add(Message(
+        conversation_id=conversation.id, auteur_id=bob.id, contenu="Apres",
+        created_at=coupure + timedelta(minutes=5),
+    ))
+    db.flush()
+
+    assert ConversationRepository(db).compter_messages_depuis(
+        conversation.id, depuis=coupure, exclure_auteur_id=alice.id
+    ) == 1
+
+
+def test_toucher_lecture_initiateur_met_a_jour_la_bonne_colonne(
+    db: Session, item_velo: Item, bob: User
+) -> None:
+    conversation = _conversation(db, item_velo, bob)
+
+    ConversationRepository(db).toucher_lecture(conversation, est_initiateur=True)
+
+    assert conversation.lu_initiateur_at is not None
+    assert conversation.lu_proprietaire_at is None
+
+
+def test_toucher_lecture_proprietaire_met_a_jour_la_bonne_colonne(
+    db: Session, item_velo: Item, bob: User
+) -> None:
+    conversation = _conversation(db, item_velo, bob)
+
+    ConversationRepository(db).toucher_lecture(conversation, est_initiateur=False)
+
+    assert conversation.lu_proprietaire_at is not None
+    assert conversation.lu_initiateur_at is None

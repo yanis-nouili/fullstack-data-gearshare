@@ -26,6 +26,8 @@ class Conversation(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    lu_initiateur_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    lu_proprietaire_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     item: Mapped["Item"] = relationship()
     initiateur: Mapped["User"] = relationship()

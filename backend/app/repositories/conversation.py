@@ -1,4 +1,6 @@
-from sqlalchemy import select
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.conversation import Conversation
@@ -60,3 +62,22 @@ class ConversationRepository:
             .order_by(Message.created_at.asc())
         )
         return list(self.db.scalars(stmt))
+
+    def compter_messages_depuis(
+        self, conversation_id: int, *, depuis: datetime | None, exclure_auteur_id: int
+    ) -> int:
+        stmt = select(func.count()).select_from(Message).where(
+            Message.conversation_id == conversation_id,
+            Message.auteur_id != exclure_auteur_id,
+        )
+        if depuis is not None:
+            stmt = stmt.where(Message.created_at > depuis)
+        return self.db.scalar(stmt) or 0
+
+    def toucher_lecture(self, conversation: Conversation, *, est_initiateur: bool) -> None:
+        maintenant = datetime.now(timezone.utc)
+        if est_initiateur:
+            conversation.lu_initiateur_at = maintenant
+        else:
+            conversation.lu_proprietaire_at = maintenant
+        self.db.flush()

@@ -100,6 +100,21 @@ def test_ac_16_1_mes_conversations_affiche_objet_et_interlocuteur(
     assert conversation["autre_participant"]["display_name"] == "Alice"
 
 
+def test_messages_non_lus_decompte_puis_retombe_a_zero_apres_lecture(
+    client_bob: TestClient, client_alice: TestClient, item_velo: Item
+) -> None:
+    message = client_bob.post(f"/items/{item_velo.id}/messages", json={"contenu": "Bonjour"})
+    conversation_id = message.json()["conversation_id"]
+
+    reponse_alice = client_alice.get("/conversations")
+    assert reponse_alice.json()[0]["non_lus"] == 1
+
+    client_alice.get(f"/conversations/{conversation_id}/messages")
+
+    reponse_alice_apres = client_alice.get("/conversations")
+    assert reponse_alice_apres.json()[0]["non_lus"] == 0
+
+
 def test_ac_16_2_sans_conversation_renvoie_liste_vide(client_carol: TestClient) -> None:
     response = client_carol.get("/conversations")
 

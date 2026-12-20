@@ -138,6 +138,9 @@ class ApiClient:
     def list_conversations(self, token: str | None) -> list[dict[str, Any]]:
         return self._send("GET", "/conversations", token=token)
 
+    def compter_messages_non_lus(self, token: str | None) -> int:
+        return sum(c["non_lus"] for c in self.list_conversations(token))
+
     def get_conversation_messages(
         self, token: str | None, conversation_id: int
     ) -> list[dict[str, Any]]:

@@ -15,7 +15,12 @@
         <tr>
           <td>{{ conversation.item_titre }}</td>
           <td>{{ conversation.autre_participant.display_name }}</td>
-          <td><a href="/messages/{{ conversation.id }}">Voir la conversation</a></td>
+          <td>
+            <a href="/messages/{{ conversation.id }}">Voir la conversation</a>
+            {% if conversation.non_lus > 0 %}
+              <span class="badge-non-lus">{{ conversation.non_lus }}</span>
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </tbody>

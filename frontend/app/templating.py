@@ -17,12 +17,18 @@ def format_datetime(valeur: str) -> str:
 def _inject_current_user(request: Request) -> dict:
     token = request.cookies.get(COOKIE_JETON)
     current_user = None
+    messages_non_lus = 0
     if token:
         try:
             current_user = api_client.get_current_user(token)
         except ApiError:
             current_user = None
-    return {"current_user": current_user}
+        if current_user is not None:
+            try:
+                messages_non_lus = api_client.compter_messages_non_lus(token)
+            except ApiError:
+                messages_non_lus = 0
+    return {"current_user": current_user, "messages_non_lus": messages_non_lus}
 
 
 templates = Jinja2Templates(

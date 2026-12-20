@@ -41,14 +41,25 @@ class MessagerieService:
             Message(conversation_id=conversation.id, auteur_id=auteur_id, contenu=contenu)
         )
 
+    def _est_initiateur(self, conversation: Conversation, user_id: int) -> bool:
+        return conversation.initiateur_id == user_id
+
+    def _non_lus(self, conversation: Conversation, *, user_id: int) -> int:
+        est_initiateur = self._est_initiateur(conversation, user_id)
+        depuis = conversation.lu_initiateur_at if est_initiateur else conversation.lu_proprietaire_at
+        return self.conversations.compter_messages_depuis(
+            conversation.id, depuis=depuis, exclure_auteur_id=user_id
+        )
+
     def _avec_item_titre_et_interlocuteur(
         self, conversation: Conversation, *, user_id: int
     ) -> Conversation:
         conversation.item_titre = conversation.item.titre
-        if conversation.initiateur_id == user_id:
+        if self._est_initiateur(conversation, user_id):
             conversation.autre_participant = conversation.item.owner
         else:
             conversation.autre_participant = conversation.initiateur
+        conversation.non_lus = self._non_lus(conversation, user_id=user_id)
         return conversation
 
     def mes_conversations(self, *, user_id: int) -> list[Conversation]:
@@ -57,10 +68,19 @@ class MessagerieService:
             for c in self.conversations.list_for_user(user_id)
         ]
 
+    def compter_non_lus(self, *, user_id: int) -> int:
+        return sum(
+            self._non_lus(c, user_id=user_id) for c in self.conversations.list_for_user(user_id)
+        )
+
     def messages_de(self, *, conversation_id: int, user_id: int) -> list[Message]:
         conversation = self.conversations.get(conversation_id)
         if conversation is None:
             raise RessourceIntrouvable(f"Conversation {conversation_id} introuvable")
         self._verifier_participant(conversation, user_id)
 
-        return self.conversations.list_messages(conversation_id)
+        messages = self.conversations.list_messages(conversation_id)
+        self.conversations.toucher_lecture(
+            conversation, est_initiateur=self._est_initiateur(conversation, user_id)
+        )
+        return messages

@@ -17,7 +17,12 @@
         {% if current_user %}
           <a href="/mes-reservations">Mes reservations</a>
           <a href="/favoris">Mes favoris</a>
-          <a href="/messages">Mes messages</a>
+          <a href="/messages">
+            Mes messages
+            {% if messages_non_lus and messages_non_lus > 0 %}
+              <span class="badge-non-lus">{{ messages_non_lus }}</span>
+            {% endif %}
+          </a>
           <span class="identite">
             {{ (current_user.display_name or current_user.email).split(' ')[0] }}
           </span>

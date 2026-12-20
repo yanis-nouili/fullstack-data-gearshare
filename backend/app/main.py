@@ -8,13 +8,14 @@ from app.core.exceptions import (
     EmailDejaUtilise,
     RessourceIntrouvable,
 )
-from app.routers import auth, favoris, items, reservations
+from app.routers import auth, favoris, items, messagerie, reservations
 
 app = FastAPI(title="GearShare API", version="0.1.0")
 app.include_router(auth.router)
 app.include_router(items.router)
 app.include_router(reservations.router)
 app.include_router(favoris.router)
+app.include_router(messagerie.router)
 
 STATUS_PAR_EXCEPTION: dict[type[DomainError], int] = {
     RessourceIntrouvable: 404,

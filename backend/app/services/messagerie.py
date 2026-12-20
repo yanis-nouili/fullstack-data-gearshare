@@ -41,8 +41,21 @@ class MessagerieService:
             Message(conversation_id=conversation.id, auteur_id=auteur_id, contenu=contenu)
         )
 
+    def _avec_item_titre_et_interlocuteur(
+        self, conversation: Conversation, *, user_id: int
+    ) -> Conversation:
+        conversation.item_titre = conversation.item.titre
+        if conversation.initiateur_id == user_id:
+            conversation.autre_participant = conversation.item.owner
+        else:
+            conversation.autre_participant = conversation.initiateur
+        return conversation
+
     def mes_conversations(self, *, user_id: int) -> list[Conversation]:
-        return self.conversations.list_for_user(user_id)
+        return [
+            self._avec_item_titre_et_interlocuteur(c, user_id=user_id)
+            for c in self.conversations.list_for_user(user_id)
+        ]
 
     def messages_de(self, *, conversation_id: int, user_id: int) -> list[Message]:
         conversation = self.conversations.get(conversation_id)

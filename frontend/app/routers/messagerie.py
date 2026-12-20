@@ -37,7 +37,7 @@ def envoyer_message(
     try:
         message = api_client.send_item_message(token, item_id, contenu)
     except ApiError as exc:
-        if exc.status_code != 403:
+        if exc.status_code not in (403, 422):
             raise
         item = api_client.get_item(item_id)
         reservations = api_client.list_reservations(token, item_id)
@@ -52,7 +52,22 @@ def envoyer_message(
 
 @router.post("/messages/{conversation_id}/repondre")
 def repondre(
-    token: Token, conversation_id: int, contenu: Annotated[str, Form()]
+    request: Request, token: Token, conversation_id: int, contenu: Annotated[str, Form()]
 ) -> Response:
-    api_client.reply_conversation(token, conversation_id, contenu)
+    try:
+        api_client.reply_conversation(token, conversation_id, contenu)
+    except ApiError as exc:
+        if exc.status_code not in (403, 422):
+            raise
+        messages = api_client.get_conversation_messages(token, conversation_id)
+        return templates.TemplateResponse(
+            request,
+            "messagerie/conversation.html",
+            {
+                "messages": messages,
+                "conversation_id": conversation_id,
+                "erreur": exc.messages()[0],
+            },
+            status_code=exc.status_code,
+        )
     return RedirectResponse(f"/messages/{conversation_id}", status_code=303)

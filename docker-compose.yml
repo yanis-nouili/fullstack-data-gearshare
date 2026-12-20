@@ -21,11 +21,19 @@ services:
         condition: service_healthy
     command: alembic upgrade head
 
-  backend:
+  seed:
     build: ./backend
     env_file: .env
     depends_on:
       migrate:
+        condition: service_completed_successfully
+    command: python -m app.seed
+
+  backend:
+    build: ./backend
+    env_file: .env
+    depends_on:
+      seed:
         condition: service_completed_successfully
     ports:
       - "8000:8000"

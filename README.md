@@ -33,18 +33,16 @@ Backend sur `http://localhost:8000` (doc interactive : `/docs`), frontend sur `h
 
 ## Pour tester l'application
 
-La base de données d'un `docker compose up -d` fraîchement lancé est vide. Deux options :
+`docker compose up -d` peuple automatiquement la base (service `seed`, après les migrations,
+avant le démarrage du backend) avec deux comptes de démo et trois objets :
 
-**Option rapide (recommandée)** — peupler deux comptes de démo et trois objets :
+- Comptes : `demo.alice@esiee.fr` et `demo.bob@esiee.fr`, mot de passe `DemoGearShare123` pour
+  les deux.
+- Alice possède les objets (vélo, perceuse, tente) ; se connecter en Bob pour
+  réserver/favoriser/contacter sans rien créer soi-même.
 
-```bash
-docker compose exec backend python -m app.seed
-```
-
-Comptes créés : `demo.alice@esiee.fr` et `demo.bob@esiee.fr`, mot de passe
-`DemoGearShare123` pour les deux (affiché aussi par le script). Alice possède les objets, Bob
-peut immédiatement réserver/favoriser/contacter sans rien créer. Le script est idempotent (ne
-fait rien s'il a déjà été lancé).
+Le seed est idempotent (ne fait rien si déjà peuplé) ; pour le relancer à la main :
+`docker compose exec backend python -m app.seed`.
 
 **Option manuelle** — créer ses propres comptes :
 
